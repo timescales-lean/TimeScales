@@ -55,19 +55,19 @@ BP_MODULES = [
     (
         "TimeScales/Examples.lean",
         "§1.3",
-        "Concrete time scales ℝ, [a, b], ℤ, hℤ (h > 0), q^{ℕ₀}, and q^ℤ ∪ {0} (q > 1) recovering classical, difference, and Jackson q-derivatives",
+        r"Concrete time scales ℝ, [a, b], ℤ, hℤ (h > 0), $q^{\mathbb{N}_0}$, and q^ℤ ∪ {0} (q > 1) recovering classical, difference, and Jackson q-derivatives",
         "ch01_calculus",
     ),
     (
         "TimeScales/RdContinuous.lean",
         "§1.4 (Thms. 1.60, 1.65)",
-        "Regulated & rd-continuous functions C_rd, rd-continuity of σ and μ, algebraic closure, compactness bounds, Borel measurability",
+        r"Regulated & rd-continuous functions $C_{\mathrm{rd}}$, rd-continuity of σ and μ, algebraic closure, compactness bounds, Borel measurability",
         "ch01_calculus",
     ),
     (
         "TimeScales/DeltaIntegral.lean",
         "§1.4 (Thms. 1.74–1.77)",
-        "Lebesgue Δ-measure μ_Δ, μ_Δ([a, b)) = b − a, signed Δ-integral, FTC Parts I & II, integration by parts, specializations to ℝ and ℤ",
+        r"Lebesgue Δ-measure $\mu_\Delta$, $\mu_\Delta([a, b)) = b - a$, signed Δ-integral, FTC Parts I & II, integration by parts, specializations to ℝ and ℤ",
         "ch01_calculus",
     ),
     (
@@ -79,7 +79,7 @@ BP_MODULES = [
     (
         "TimeScales/Taylor.lean",
         "§1.2, §1.6 (Def. 1.27, Thm. 1.32, Lemmas 1.108–1.110, Thms. 1.111–1.113)",
-        "Inductive truncated domains 𝕋^{κⁿ}, higher-order Δ-derivatives, n-th order Leibniz formula, generalized Taylor polynomials g_k / h_k, duality, and general-order Taylor formulas",
+        r"Inductive truncated domains $\mathbb{T}^{\kappa^n}$, higher-order Δ-derivatives, n-th order Leibniz formula, generalized Taylor polynomials $g_k / h_k$, duality, and general-order Taylor formulas",
         "ch01_calculus",
     ),
     (
@@ -91,7 +91,7 @@ BP_MODULES = [
     (
         "TimeScales/Exponential.lean",
         "§2.2 (Thms. 2.33, 2.36, 2.48)",
-        "Hilger cylinder transformation ξ_h, generalized exponential e_p(t, t₀), IVP existence/uniqueness, algebraic identities, positivity on ℛ⁺",
+        r"Hilger cylinder transformation $\xi_h$, generalized exponential $e_p(t, t_0)$, IVP existence/uniqueness, algebraic identities, positivity on ℛ⁺",
         "ch02_first_order",
     ),
     (
@@ -142,7 +142,7 @@ SANDBOX_SPECS = [
     (
         "01_JumpOperators.lean",
         "01 · Jump Operators & Graininess",
-        "Defines TimeScale, σ(t), and μ(t) = σ(t) − t on ℝ, hℤ, and q^{ℕ₀}, ending with a guided `sorry` exercise you can complete right in the browser.",
+        r"Defines TimeScale, σ(t), and μ(t) = σ(t) − t on ℝ, hℤ, and $q^{\mathbb{N}_0}$, ending with a guided `sorry` exercise you can complete right in the browser.",
         "Includes 1 guided exercise",
     ),
     (
@@ -154,7 +154,7 @@ SANDBOX_SPECS = [
     (
         "03_GeneralizedExponential.lean",
         "03 · Regressivity & Generalized Exponential",
-        "Develops the Hilger regressive group (ℛ, ⊕), proves 1 + μ(p ⊕ q) = (1 + μp)(1 + μq), and verifies IVP, semigroup, product, and positivity laws of e_p on hℤ.",
+        r"Develops the Hilger regressive group (ℛ, ⊕), proves 1 + μ(p ⊕ q) = (1 + μp)(1 + μq), and verifies IVP, semigroup, product, and positivity laws of $e_p$ on hℤ.",
         "0 sorrys · Complete proof",
     ),
 ]
@@ -303,7 +303,7 @@ def build_index(
   <h2 id="featured-paper-heading" style="margin-block-start: 0.25rem;">{esc(p0['title'])}</h2>
   <p><strong>{esc(', '.join(p0['authors']))}</strong> · {esc(p0.get('venue', ''))}</p>
   <p>{esc(p0.get('summary', ''))}</p>
-  <p><strong>Formalization highlight:</strong> Machine verification in Lean 4 confirmed every main theorem with zero <code>sorry</code>s and caught a subtle modular-arithmetic oversight in Proposition 4.2 (a self-contained motivational aside) on nonuniform scales like $\mathbb{{T}}_{{1,4,4}}$, while verifying that all downstream results (Definitions 4.3 &amp; 4.7, Propositions 4.4–4.8) hold intact.</p>
+  <p><strong>Formalization highlight:</strong> Machine verification in Lean 4 confirmed every main theorem with zero <code>sorry</code>s and caught a subtle modular-arithmetic oversight in Proposition 4.2 (a self-contained motivational aside) on nonuniform scales like $\\mathbb{{T}}_{{1,4,4}}$, while verifying that all downstream results (Definitions 4.3 &amp; 4.7, Propositions 4.4–4.8) hold intact.</p>
   <div class="cta-row">
     <a class="btn btn-primary btn-sm" href="archive.html#{esc(p0['id'])}">Read Full Entry &amp; BibTeX</a>
     <a class="btn btn-sm" href="{esc(p0['blueprint_url'])}">Paper Blueprint ↗</a>
@@ -579,7 +579,7 @@ def build_playground(root: pathlib.Path) -> str:
         <option value="hybrid" selected>Hybrid: [0,1] ∪ [2,3] ∪ {{4, 4.5, 5}}</option>
         <option value="reals">Continuous: ℝ</option>
         <option value="hZ">Uniform lattice: hℤ</option>
-        <option value="qN">Quantum scale: q^{{ℕ₀}}</option>
+        <option value="qN">Quantum scale: q^ℕ₀</option>
         <option value="cantor">Finite Cantor set: C₃</option>
       </select>
     </div>
@@ -614,9 +614,9 @@ def build_playground(root: pathlib.Path) -> str:
       <select id="exp-scale" data-role="scale">
         <option value="hZ" selected>Uniform lattice: hℤ</option>
         <option value="reals">Continuous: ℝ</option>
-        <option value="qN">Quantum scale: q^{{ℕ₀}}</option>
-        <option value="P11">Hybrid periodic: ℙ_{{1,1}}</option>
-        <option value="T12">Discrete periodic: 𝕋_{{1,2}}</option>
+        <option value="qN">Quantum scale: q^ℕ₀</option>
+        <option value="P11">Hybrid periodic: ℙ₁,₁</option>
+        <option value="T12">Discrete periodic: 𝕋₁,₂</option>
       </select>
     </div>
     <div class="control-group" data-role="param-wrap">
@@ -634,7 +634,7 @@ def build_playground(root: pathlib.Path) -> str:
     </div>
   </div>
   <div class="regime-banner" data-role="status" role="status" aria-live="polite"></div>
-  <svg class="viz-svg" data-role="svg" role="img" aria-label="Plot of the generalized time-scale exponential function e_p(t, t0)"></svg>
+  <svg class="viz-svg" data-role="svg" role="img" aria-label="Plot of the generalized time-scale exponential function eₚ(t, t₀)"></svg>
 </section>
 
 <h2>3. Lean 4 Browser Sandboxes (<code>live.lean-lang.org</code>)</h2>

@@ -80,7 +80,7 @@ papers:
       guaranteeing $H_\delta \cap \mathcal{R} \subseteq \mathrm{US}$, and all five
       examples and counterexamples: the pulse scale $P[a, b]$ ($\delta = b^2/(a+b)$),
       the non-periodic counterexample $\mathbb{T}_{1,2}^{\mathrm{n.p.}}$
-      ($-11/10 \in H_{5/3} \setminus \mathrm{US}$), the repeated Cantor ternary set
+      ($-11/10 \in H_{5/3} \smallsetminus \mathrm{US}$), the repeated Cantor ternary set
       settling Doan et al.'s radius-$7$ conjecture ($\delta = 1/7$), the unbounded-graininess
       counterexample ($\delta = 1$, $\mathbb{C}^- \cap \mathcal{R} \subseteq S$), and the
       mean-stationary non-periodic Thue–Morse scale ($\delta = 5/3$, $K = 4/3$).
