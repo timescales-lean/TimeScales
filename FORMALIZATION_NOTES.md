@@ -1338,9 +1338,9 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
       `F(c, a)` be invertible and `∫_a^b ν < 4 / λ_c` with `λ_c` the largest eigenvalue of
       `∫_a^b W*(t, c) B W(t, c) Δt`.
     - Theorem 7.43 assumes dense normality, and the book's Theorem 6.47 states none. Lean asks
-      that (6.12) be dense normal on `[a, s]` for every dense or right-dense `s ∈ (a, b]`. At a
-      right-dense point this makes `X̂` invertible, which supplies the right-dense hypothesis of
-      `TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp` (there it reads `B ≥ 0`).
+      that (6.12) be dense normal on `[a, s]` for every dense or right-dense `s ∈ (a, b]`, the
+      hypothesis of `TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp_of_normal` (Ch. 7
+      note 97).
     - Lemma 6.43 is reproved for the piecewise admissible pairs of Definition 7.41
       (`TimeScale.Inequalities.HamHyp.qf_inv_le_of_admissible`).
 
@@ -1460,10 +1460,23 @@ Lean sources: `TimeScales/Symplectic/`. Throughout, `𝒥 = (0 I; -I 0)` is `Tim
       Definition 7.39 for the principal solution at `a` with test pairs built from it:
       invertibility at dense points (using dense normality,
       `TimeScale.Symplectic.IsDenseNormal`, Definition 7.42), the kernel condition, and
-      `X̂ X̂†(σ) B ≥ 0` at right-scattered points. At right-dense points of `(a, b)` the condition
-      `X̂ X̂† B ≥ 0` is a **hypothesis** of the Lean theorem (`hLeg`): deriving it from `ℱ > 0`
-      needs a Legendre-type argument with localized test functions, which is not formalized.
-    - **Not yet formalized:** the right-dense condition above from `ℱ > 0`, and (ii) ⇒ (iii).
+      `X̂ X̂†(σ) B ≥ 0` at right-scattered points. At right-dense points of `(a, b)` this theorem
+      takes `X̂ X̂† B ≥ 0` as a hypothesis (`hLeg`).
+    - **Legendre condition** (`TimeScale.Symplectic.posSemidef_B_of_isPosDefSymp`, in
+      `TimeScales/Symplectic/RoundaboutLegendre.lean`): if `ℱ > 0`, `(X; U)` is a conjoined basis
+      and `X(t)` is invertible at a right-dense `t ∈ [a, b)`, then `B(t) ≥ 0`. Hilscher cites
+      this from Došlý and Hilscher (2001, Remark 12), whose proof uses polynomial test functions.
+      Lean uses a different proof: piecewise constant `w = c_k (det X^σ) d` on `n + 1` short
+      intervals to the right of `t`, with `c` chosen so that `x = X ∫ (X^σ)⁻¹ B w` returns to `0`,
+      and Picone's identity. The adjugate in `(det X^σ)(X^σ)⁻¹ = adj X^σ` keeps the test
+      functions rd-continuous on all of `T`.
+    - **(i) ⇒ (ii) under normality**
+      (`TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp_of_normal`). Lean asks that (7.2) be
+      dense normal on `[a, s]` for every `s ∈ (a, b]` that is dense **or right-dense**. At a
+      right-dense `t` this makes `X̂(t)` invertible, so `hLeg` reduces to `B(t) ≥ 0`, which the
+      Legendre condition supplies. Hilscher's "dense point" means left-dense or right-dense, so
+      this hypothesis is weaker than the paper's dense normality.
+    - **Not yet formalized:** (ii) ⇒ (iii).
 
     **Other items not formalized in Chapter 7:** Exercise 7.22 (the higher order Sturm–Liouville
     difference equation as a Hamiltonian system; its matrices are garbled in our copy);

@@ -79,7 +79,7 @@ theorem sympPicone_piece
     (hS : IsSymplecticSys T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)))
     (hZ : IsConjoinedBasis T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t))
       (fun t ↦ fromRows (X t) (U t)))
-    {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hX : HasNoFocalPointsIcc T B X a b)
+    {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hX : ∀ t ∈ T, a ≤ t → t ≤ b → IsUnit (X t))
     {s e : ℝ} (hs : s ∈ T) (he : e ∈ T) (has : a ≤ s) (hse : s ≤ e) (heb : e ≤ b)
     {v v' w : ℝ → Matrix n Unit 𝕂} (hd : ∀ t ∈ T.kappa, HasMDerivAt T v (v' t) t)
     (hw : T.IsRdContinuous w)
@@ -93,7 +93,7 @@ theorem sympPicone_piece
   have hsol := isMSolution_fromRows_iff.mp hZ.isMSolution
   have hXc0 := continuousOn_of_hasMDerivAt_kappa (fun s hs ↦ (hsol s hs).1)
   have hUc0 := continuousOn_of_hasMDerivAt_kappa (fun s hs ↦ (hsol s hs).2)
-  obtain ⟨hRic, -⟩ := isRiccatiSolOn_of_conjoinedBasis hb hZ hX
+  have hRic := isRiccatiSolOn_of_isUnit hb hZ hX
   have hcT : ∀ t ∈ T, max a (min t b) ∈ T := fun t ht ↦ clamp_mem ha hb ht
   have hcI : ∀ t, a ≤ max a (min t b) ∧ max a (min t b) ≤ b := fun t ↦
     ⟨le_max_left _ _, max_le hab (min_le_right _ _)⟩
@@ -105,7 +105,7 @@ theorem sympPicone_piece
   have hXc : ContinuousOn Xc (T : Set ℝ) := hXc0.comp hclc.continuousOn (fun t ht ↦ hcT t ht)
   have hUc : ContinuousOn Uc (T : Set ℝ) := hUc0.comp hclc.continuousOn (fun t ht ↦ hcT t ht)
   have hXci : ContinuousOn (fun t ↦ (Xc t)⁻¹) (T : Set ℝ) := fun t ht ↦
-    (hXc t ht).matrix_inv' (hX.isUnit _ (hcT t ht) (hcI t).1 (hcI t).2)
+    (hXc t ht).matrix_inv' (hX _ (hcT t ht) (hcI t).1 (hcI t).2)
   have hXc_rd := IsRdContinuous.of_continuousOn hXc
   have hUc_rd := IsRdContinuous.of_continuousOn hUc
   have hXci_rd := IsRdContinuous.of_continuousOn hXci
@@ -162,8 +162,8 @@ theorem sympPicone_piece
     have hvB : B r * wt = (1 + μr • G) * vv := (Matrix.mul_nonsing_inv_cancel_left _ _ hEd).symm
     have hpic := picone_pointwise (hS.symplectic r hrκ) hherm hQs (v r) (w r) vv hvB
     have hEinv : (1 + μr • G)⁻¹ = X r * (X (T.σ r))⁻¹ := by
-      have hXd := (Matrix.isUnit_iff_isUnit_det _).mp (hX.isUnit r hr har hrb.le)
-      rw [one_add_smul_eq_sigma_mul_inv hsol hrκ (hX.isUnit r hr har hrb.le), Matrix.mul_inv_rev,
+      have hXd := (Matrix.isUnit_iff_isUnit_det _).mp (hX r hr har hrb.le)
+      rw [one_add_smul_eq_sigma_mul_inv hsol hrκ (hX r hr har hrb.le), Matrix.mul_inv_rev,
         Matrix.nonsing_inv_nonsing_inv _ hXd]
     have hvσ : v (T.σ r) = v r + μr • v' r := hv.sigma hr
     have hrel' := hrel r hr h1 h2
@@ -181,7 +181,7 @@ theorem sympPicone_piece
         fromRows (v r) (w r)) () ()) - RCLike.re ((wtᴴ * (X r * (X (T.σ r))⁻¹ * B r) * wt) () ()) =
       RCLike.re (((v r)ᴴ * ((K - Qs * G) * v r + Qs * v' r) + (v' r)ᴴ * (Qs * v (T.σ r))) () ())
     rw [← key, Matrix.sub_apply, map_sub]
-  · have hXie := (hXc0 e he).matrix_inv' (hX.isUnit e he (has.trans hse) heb)
+  · have hXie := (hXc0 e he).matrix_inv' (hX e he (has.trans hse) heb)
     refine continuous_reEntry.continuousAt.comp_continuousWithinAt ?_
     exact (hvc e he).conjTranspose'.matrix_mul'
       (((hUc0 e he).matrix_mul' hXie).matrix_mul' (hvc e he))
@@ -192,7 +192,7 @@ theorem sympPicone_integral
     (hS : IsSymplecticSys T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)))
     (hZ : IsConjoinedBasis T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t))
       (fun t ↦ fromRows (X t) (U t)))
-    {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hX : HasNoFocalPointsIcc T B X a b)
+    {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hX : ∀ t ∈ T, a ≤ t → t ≤ b → IsUnit (X t))
     {x x' u : ℝ → Matrix n Unit 𝕂} (hadm : IsAdmissibleSymp T A B a b x x' u) :
     IntegrableOn (sympIntegrand T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)) x u) (Ico a b)
       T.deltaMeasure ∧
@@ -278,8 +278,8 @@ theorem sympPicone_rem_zero
       obtain ⟨e1, e2⟩ := hxw t ht h1 h2
       rw [← e1, ← e2, ← hxv t ht h1 h2.le]
       exact hrel t ht (has.trans h1) (h2.trans_le he'b)
-    obtain ⟨R, hR, hRe, -, -⟩ := sympPicone_piece hS hZ ha hb hX hs he' has (hmono i hi) he'b hd
-      hw hrel'
+    obtain ⟨R, hR, hRe, -, -⟩ := sympPicone_piece hS hZ ha hb hX.isUnit hs he' has (hmono i hi)
+      he'b hd hw hrel'
     have hre : ∀ t ∈ T, τ i ≤ t → t < τ (i + 1) → sympRem T B X U x u t = R t := by
       intro t ht h1 h2
       rw [hRe t ht h1 h2]
@@ -361,7 +361,7 @@ theorem isPosDefSymp_of_conjoinedBasis
   intro x x' u hadm hxa hxb hne
   obtain ⟨t, ht, h1, h2, hxt⟩ := hne
   have hab : a ≤ b := h1.trans h2
-  obtain ⟨-, iR, heq⟩ := sympPicone_integral hS hZ ha hb hX hadm
+  obtain ⟨-, iR, heq⟩ := sympPicone_integral hS hZ ha hb hX.isUnit hadm
   have hFa : sympPiconeF X U x a = 0 := by simp [sympPiconeF, hxa]
   have hFb : sympPiconeF X U x b = 0 := by simp [sympPiconeF, hxb]
   rw [hFa, hFb, sub_zero, zero_add] at heq

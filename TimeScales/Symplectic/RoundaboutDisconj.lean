@@ -29,9 +29,10 @@ admissible test pairs built out of `(X̂ c; Û c)`:
   there (`isHermitian_mul_pinv_mul_of_ker`, from (7.9)–(7.10) for a normalized partner).
 
 At right-dense points `X̂(σ(t)) = X̂(t)`, and positivity of `ℱ` yields `X̂ X̂† B ≥ 0` only through a
-Legendre-type argument with localized test functions, which is not formalized here. The main
-theorem `isDisconjugate_of_isPosDefSymp` therefore takes that condition as a hypothesis (see
-`FORMALIZATION_NOTES.md`, Ch. 7 note 97). The implication (ii) ⇒ (iii) is also not formalized.
+Legendre-type argument. The theorem `isDisconjugate_of_isPosDefSymp` here takes that condition as a
+hypothesis; `TimeScales/Symplectic/RoundaboutLegendre.lean` proves it when (7.2) is also normal at
+right-dense points (see `FORMALIZATION_NOTES.md`, Ch. 7 note 97). The implication (ii) ⇒ (iii) is
+not formalized.
 
 ## Main results
 

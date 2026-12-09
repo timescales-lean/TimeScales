@@ -372,6 +372,44 @@ $\mathcal{F} = \mu \operatorname{Re} d^* \hat X (\hat X^\sigma)^\dagger B d$, wh
 $\hat X c = 0$. The matrix is Hermitian by (7.9)--(7.10) for a normalized partner.
 \end{proof}
 
+\begin{lemma}[Legendre condition]
+\label{lem:7_43_legendre}
+\lean{TimeScale.Symplectic.IsSymplecticSys.isHermitian_B, TimeScale.Symplectic.exists_legQ_neg,
+  TimeScale.Symplectic.exists_strictAnti_seq,
+  TimeScale.Symplectic.posSemidef_B_of_isPosDefSymp}
+\uses{def:7_41, lem:7_picone}
+\leanok
+Let $\mathcal{F}$ be positive definite on $[a, b]$ and let $(X; U)$ be a conjoined basis of (7.2).
+If $t \in [a, b)$ is right-dense and $X(t)$ is invertible, then $B(t) \ge 0$.
+\end{lemma}
+\begin{proof}
+\leanok
+$B(t)$ is Hermitian because $\mu(t) = 0$. Suppose $\operatorname{Re} d^* B(t) d < 0$. Near $t$, $X$
+is invertible and $q = \operatorname{Re} (\det X^\sigma)^* d^* X \operatorname{adj}(X^\sigma) B d < 0$
+on some $[t, e]$. Pick $t < r_M < \dots < r_0 = e$ in $\T$ with $M = n + 1$, and with
+$G = \operatorname{adj}(X^\sigma) B d$ choose $c \ne 0$ with
+$\sum_k c_k \int_{r_{k+1}}^{r_k} G \,\ddelta t = 0$. Let $w = c_k (\det X^\sigma) d$ on
+$[r_{k+1}, r_k)$, $y = \int c G$, $x = Xy$ and $u = Uy + w$. Then $x^\ddelta = Ax + Bu$, $z$
+vanishes outside $[r_M, e)$, and Picone's identity gives
+$\mathcal{F}(z) = \int |c_k|^2 q \,\ddelta t < 0$. If $x \equiv 0$, then $x^\ddelta = 0$ at
+$r_{k+1}$ for $c_k \ne 0$, which forces $B d = 0$ there and $q = 0$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Theorem 7.43, (i) $\Rightarrow$ (ii) under normality]
+\label{thm:7_43_i_ii_normal}
+\lean{TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp_of_normal}
+\uses{thm:7_43_i_ii, lem:7_43_legendre}
+\leanok
+If (7.2) is dense normal on $[a, s]$ for every $s \in (a, b]$ that is dense or right-dense and
+$\mathcal{F}$ is positive definite on $[a, b]$, then (7.2) is disconjugate on $[a, b]$.
+\end{theorem}
+\begin{proof}
+\leanok
+At a right-dense $t \in (a, b)$, normality makes $\hat X(t)$ invertible, so
+$\hat X \hat X^\dagger B = B$, and $B(t) \ge 0$ by the Legendre condition for the principal
+solution. Then apply the previous theorem.
+\end{proof}
+
 \chapter{Transformations and trigonometric systems (\S 7.3)}
 
 \begin{theorem}[Theorem 7.44]

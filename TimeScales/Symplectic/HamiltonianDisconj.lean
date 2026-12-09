@@ -5,7 +5,7 @@ Authors: TimeScales Contributors
 -/
 module
 
-public import TimeScales.Symplectic.RoundaboutDisconj
+public import TimeScales.Symplectic.RoundaboutLegendre
 public import TimeScales.Inequalities.Hamiltonian
 
 /-!
@@ -29,7 +29,7 @@ Chapter 7.
   argument of Theorem 6.45 gives `ℱ(z) ≥ |x(c)|² (4 / λ - ∫ ν) > 0`
   (`TimeScale.Inequalities.HamHyp.isPosDefSymp`).
 * `TimeScale.Inequalities.HamHyp.isDisconjugate` then applies
-  `TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp`.
+  `TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp_of_normal`.
 
 ## Hypotheses
 
@@ -37,8 +37,7 @@ The book's "notation from Theorem 6.45" involves the maximum point `c` of a solu
 not available in Theorem 6.47. The Lean statement asks, for every `c ∈ (a, b)`, that `F(b, c)` and
 `F(c, a)` be invertible and `∫_a^b ν < 4 / λ_c`. Theorem 7.43 assumes dense normality; the Lean
 statement asks that (6.12) be dense normal on `[a, s]` for every `s ∈ (a, b]` that is dense or
-right-dense. At a right-dense `t` this makes `X̂(t)` invertible, and then the right-dense
-condition of `TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp` is `B(t) ≥ 0`. See
+right-dense, as `TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp_of_normal` does. See
 `FORMALIZATION_NOTES.md`, Ch. 6 note 21.
 -/
 
@@ -52,51 +51,6 @@ namespace TimeScale.Symplectic
 open TimeScale TimeScale.Systems TimeScale.Inequalities
 
 variable {𝕂 : Type*} [RCLike 𝕂] {n : Type*} [Fintype n] [DecidableEq n] {T : TimeScale}
-
-/-! ### Restricting admissible pairs -/
-
-omit [DecidableEq n] in
-/-- An admissible pair on `[a, b]` is admissible on every subinterval `[c, e]`. -/
-theorem IsAdmissibleSymp.restrict {A B : ℝ → Matrix n n 𝕂} {a b c e : ℝ}
-    {x x' u : ℝ → Matrix n Unit 𝕂} (h : IsAdmissibleSymp T A B a b x x' u) (hc : c ∈ T)
-    (he : e ∈ T) (hac : a ≤ c) (hce : c ≤ e) (heb : e ≤ b) :
-    IsAdmissibleSymp T A B c e x x' u := by
-  classical
-  obtain ⟨⟨N, τ, v, v', w, h0, hN, hT, hmono, hp⟩, hrel⟩ := h
-  set τ' : ℕ → ℝ := fun k ↦ max c (min (τ k) e) with hτ'
-  refine ⟨⟨N, τ', fun i ↦ if τ' i < τ' (i + 1) then v i else fun _ ↦ x (τ' i),
-    fun i ↦ if τ' i < τ' (i + 1) then v' i else fun _ ↦ 0,
-    fun i ↦ if τ' i < τ' (i + 1) then w i else fun _ ↦ 0, ?_, ?_, ?_, ?_, ?_⟩,
-    fun t ht h1 h2 ↦ hrel t ht (hac.trans h1) (h2.trans_le heb)⟩
-  · simp only [τ', h0, min_eq_left (hac.trans hce), max_eq_left hac]
-  · simp only [τ', hN, min_eq_right heb, max_eq_right hce]
-  · exact fun i hi ↦ Systems.clamp_mem hc he (hT i hi)
-  · exact fun i hi ↦ max_le_max le_rfl (min_le_min (hmono i hi) le_rfl)
-  · intro i hi
-    obtain ⟨hrd, hd, hw, hxv, hxw⟩ := hp i hi
-    by_cases hlt : τ' i < τ' (i + 1)
-    · simp only [hlt, ite_true]
-      have h1 : τ i ≤ τ' i := le_max_of_le_right (le_min le_rfl (by
-        by_contra hh
-        rw [not_le] at hh
-        have : τ' i = e := by
-          simp only [τ', min_eq_right hh.le, max_eq_right hce]
-        have : τ' (i + 1) ≤ e := max_le hce (min_le_right _ _)
-        linarith))
-      have h2 : τ' (i + 1) ≤ τ (i + 1) := by
-        have : c < τ' (i + 1) := lt_of_le_of_lt (le_max_left _ _) hlt
-        simp only [τ'] at this ⊢
-        rw [max_eq_right (lt_max_iff.mp this |>.resolve_left (lt_irrefl c)).le]
-        exact min_le_left _ _
-      exact ⟨hrd, hd, hw, fun t ht h1' h2' ↦ hxv t ht (h1.trans h1') (h2'.trans h2),
-        fun t ht h1' h2' ↦ hxw t ht (h1.trans h1') (h2'.trans_le h2)⟩
-    · simp only [hlt, ite_false]
-      have heq : τ' (i + 1) = τ' i :=
-        le_antisymm (not_lt.mp hlt) (max_le_max le_rfl (min_le_min (hmono i hi) le_rfl))
-      refine ⟨isRdContinuous_const T _, fun t _ ↦ hasMDerivAt_const _, isRdContinuous_const T _,
-        fun t _ h1 h2 ↦ ?_,
-        fun t _ h1 h2 ↦ absurd (h1.trans_lt (h2.trans_le heq.le)) (lt_irrefl _)⟩
-      rw [le_antisymm (h2.trans heq.le) h1]
 
 /-! ### The system (6.12) as a symplectic system -/
 
@@ -220,46 +174,10 @@ theorem _root_.TimeScale.Inequalities.HamHyp.sympIntegrand_eq (h : HamHyp T A B 
 
 end HamSys
 
-/-! ### Columns and vectors -/
-
-section Vectors
-
-/-- The vector of entries of a column. -/
-def vecOf (x : Matrix n Unit 𝕂) : n → 𝕂 := fun i ↦ x i ()
-
-omit [Fintype n] [DecidableEq n] in
-theorem vecOf_eq_zero_iff {x : Matrix n Unit 𝕂} : vecOf x = 0 ↔ x = 0 := by
-  constructor
-  · intro h; ext i j; simpa [vecOf] using congrFun h i
-  · rintro rfl; rfl
-
-omit [Fintype n] [DecidableEq n] in
-theorem continuous_vecOf : Continuous (vecOf : Matrix n Unit 𝕂 → n → 𝕂) :=
-  continuous_pi fun i ↦ (continuous_apply ()).comp (continuous_apply i)
-
-omit [DecidableEq n] in
-theorem vecOf_mul (M : Matrix n n 𝕂) (x : Matrix n Unit 𝕂) : vecOf (M * x) = M *ᵥ vecOf x := by
-  ext i; simp [vecOf, Matrix.mul_apply, mulVec, dotProduct]
-
-omit [Fintype n] [DecidableEq n] in
-@[simp] theorem vecOf_zero : vecOf (0 : Matrix n Unit 𝕂) = 0 := rfl
-
-omit [RCLike 𝕂] [Fintype n] [DecidableEq n] in
-theorem vecOf_colOf (c : n → 𝕂) : vecOf (colOf c) = c := rfl
-
-omit [DecidableEq n] in
-theorem entry_eq_dotProduct (D : Matrix n n 𝕂) (y z : Matrix n Unit 𝕂) :
-    (yᴴ * D * z) () () = star (vecOf y) ⬝ᵥ D *ᵥ vecOf z := by
-  simp only [vecOf, Matrix.mul_apply, dotProduct, mulVec, conjTranspose_apply, Pi.star_apply,
-    Finset.sum_mul, Finset.mul_sum, mul_assoc]
-  exact Finset.sum_comm
-
 omit [DecidableEq n] in
 theorem re_entry_eq_qf (D : Matrix n n 𝕂) (z : Matrix n Unit 𝕂) :
     RCLike.re ((zᴴ * D * z) () ()) = qf D (vecOf z) := by
   rw [entry_eq_dotProduct, qf]
-
-end Vectors
 
 /-! ### Continuity and the maximum of an admissible `x` -/
 
@@ -600,17 +518,7 @@ theorem _root_.TimeScale.Inequalities.HamHyp.isDisconjugate [Nonempty n]
         (hamSD T A B G t)) a s) :
     IsDisconjugate T (fun t ↦ fromBlocks (hamSA T A t) (hamSB T A B t) (hamSC T A G t)
       (hamSD T A B G t)) a b := by
-  have hS := h.isSymplecticSys
-  have hP := h.isPosDefSymp ha hb hF hL
-  refine isDisconjugate_of_isPosDefSymp (A := hamSA T A) (B := hamSB T A B) (C := hamSC T A G)
-    (D := hamSD T A B G) hS ha hb hP (fun s hs h1 h2 hd ↦ hN s hs h1 h2 (Or.inl hd))
-    fun t ht hat htb hσ ↦ ?_
-  have hu := isUnit_principalSol_of_isPosDefSymp (A := hamSA T A) (B := hamSB T A B)
-    (C := hamSC T A G) (D := hamSD T A B G) hS ha hb hP ht hat.le htb.le
-    (hN t ht hat htb.le (Or.inr hσ))
-  have hμ : T.μ t = 0 := (T.mu_eq_zero_iff t).mpr hσ
-  rw [hσ, pinv_eq_inv hu, Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hu),
-    Matrix.one_mul, hamSB, hamΛ, hμ, zero_smul, sub_zero, inv_one, Matrix.one_mul]
-  exact h.posSemidef_B t ht
+  exact isDisconjugate_of_isPosDefSymp_of_normal (A := hamSA T A) (B := hamSB T A B)
+    (C := hamSC T A G) (D := hamSD T A B G) h.isSymplecticSys ha hb (h.isPosDefSymp ha hb hF hL) hN
 
 end TimeScale.Symplectic

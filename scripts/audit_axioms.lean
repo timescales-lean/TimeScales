@@ -1566,6 +1566,8 @@ Every line must report only [propext, Classical.choice, Quot.sound].
 #print axioms TimeScale.Symplectic.exists_jump_principal
 #print axioms TimeScale.Symplectic.posSemidef_principalSol_of_isPosDefSymp
 #print axioms TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp
+#print axioms TimeScale.Symplectic.posSemidef_B_of_isPosDefSymp
+#print axioms TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp_of_normal
 #print axioms TimeScale.Inequalities.HamHyp.isSymplecticSys
 #print axioms TimeScale.Inequalities.HamHyp.ham_rel
 #print axioms TimeScale.Inequalities.HamHyp.sympIntegrand_eq

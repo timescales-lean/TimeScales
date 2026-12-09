@@ -323,36 +323,32 @@ theorem one_add_smul_eq_sigma_mul_inv {X U : ℝ → Matrix n n 𝕂}
     Matrix.smul_mul, Matrix.add_mul, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hXd,
     Matrix.mul_one, Matrix.mul_assoc]
 
-/-- **Theorem 7.43, (iii) ⇒ (iv).** If `(X; U)` is a conjoined basis with `X` invertible on
-`[a, b]` and `X (X^σ)⁻¹ B ≥ 0` on `[a, b)`, then `Q = U X⁻¹` is a Hermitian solution of the
-Riccati equation (7.11) on `[a, b]` with `(I + μ (A + B Q))⁻¹ B ≥ 0` on `[a, b)`. -/
-theorem isRiccatiSolOn_of_conjoinedBasis {X U : ℝ → Matrix n n 𝕂} {a b : ℝ} (hb : b ∈ T)
+/-- If `(X; U)` is a conjoined basis with `X` invertible on `[a, b]`, then `Q = U X⁻¹` is a
+Hermitian solution of the Riccati equation (7.11) on `[a, b]`. -/
+theorem isRiccatiSolOn_of_isUnit {X U : ℝ → Matrix n n 𝕂} {a b : ℝ} (hb : b ∈ T)
     (hZ : IsConjoinedBasis T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t))
       (fun t ↦ fromRows (X t) (U t)))
-    (hX : HasNoFocalPointsIcc T B X a b) :
-    IsRiccatiSolOn T A B C D (fun t ↦ U t * (X t)⁻¹) a b ∧
-      ∀ t ∈ T, a ≤ t → t < b →
-        ((1 + T.μ t • (A t + B t * (U t * (X t)⁻¹)))⁻¹ * B t).PosSemidef := by
+    (hX : ∀ t ∈ T, a ≤ t → t ≤ b → IsUnit (X t)) :
+    IsRiccatiSolOn T A B C D (fun t ↦ U t * (X t)⁻¹) a b := by
   have hsol := isMSolution_fromRows_iff.mp hZ.isMSolution
   have hXd : ∀ t ∈ T, a ≤ t → t ≤ b → IsUnit (X t).det := fun t ht h1 h2 ↦
-    (Matrix.isUnit_iff_isUnit_det _).mp (hX.isUnit t ht h1 h2)
+    (Matrix.isUnit_iff_isUnit_det _).mp (hX t ht h1 h2)
   have hσu : ∀ t ∈ T, a ≤ t → t < b → IsUnit (X (T.σ t)) := fun t ht h1 h2 ↦
-    hX.isUnit _ (T.sigma_mem ht) (h1.trans (T.le_sigma t)) (T.sigma_le_of_lt hb h2)
+    hX _ (T.sigma_mem ht) (h1.trans (T.le_sigma t)) (T.sigma_le_of_lt hb h2)
   have hE : ∀ t ∈ T, a ≤ t → t < b →
       1 + T.μ t • (A t + B t * (U t * (X t)⁻¹)) = X (T.σ t) * (X t)⁻¹ := fun t ht h1 h2 ↦
-    one_add_smul_eq_sigma_mul_inv hsol (T.mem_kappa_of_lt ht hb h2) (hX.isUnit t ht h1 h2.le)
+    one_add_smul_eq_sigma_mul_inv hsol (T.mem_kappa_of_lt ht hb h2) (hX t ht h1 h2.le)
   have hderiv : ∀ t ∈ T, a ≤ t → t < b → HasMDerivAt T (fun t ↦ U t * (X t)⁻¹)
       (C t + D t * (U t * (X t)⁻¹) - U (T.σ t) * (X (T.σ t))⁻¹ *
         (A t + B t * (U t * (X t)⁻¹))) t := by
     intro t ht h1 h2
     have htκ := T.mem_kappa_of_lt ht hb h2
-    have h := (hsol t htκ).2.mul_inv' (hsol t htκ).1 htκ (hX.isUnit t ht h1 h2.le)
+    have h := (hsol t htκ).2.mul_inv' (hsol t htκ).1 htκ (hX t ht h1 h2.le)
       (hσu t ht h1 h2)
     convert h using 1
     simp only [Matrix.sub_mul, Matrix.add_mul, Matrix.mul_add, Matrix.mul_assoc,
       Matrix.mul_nonsing_inv _ (hXd t ht h1 h2.le), Matrix.mul_one]
-  refine ⟨⟨fun t ht h1 h2 ↦ ?_, fun t ht ↦ ?_, fun t ht h1 h2 ↦ ?_, fun t ht h1 h2 ↦ ?_⟩,
-    fun t ht h1 h2 ↦ ?_⟩
+  refine ⟨fun t ht h1 h2 ↦ ?_, fun t ht ↦ ?_, fun t ht h1 h2 ↦ ?_, fun t ht h1 h2 ↦ ?_⟩
   · -- `U X⁻¹ = X⁻* (X* U) X⁻¹` is Hermitian
     have hXU : (X t)ᴴ * U t = (U t)ᴴ * X t := by
       have := (isConjoined_fromRows_iff (X t) (U t)).mp (hZ.conjoined t ht)
@@ -367,12 +363,27 @@ theorem isRiccatiSolOn_of_conjoinedBasis {X U : ℝ → Matrix n n 𝕂} {a b : 
   · have hXc := continuousOn_of_hasMDerivAt_kappa (fun s hs ↦ (hsol s hs).1)
     have hUc := continuousOn_of_hasMDerivAt_kappa (fun s hs ↦ (hsol s hs).2)
     exact ((hUc t ht.1).matrix_mul' ((hXc t ht.1).matrix_inv'
-      (hX.isUnit t ht.1 ht.2.1 ht.2.2))).mono inter_subset_left
+      (hX t ht.1 ht.2.1 ht.2.2))).mono inter_subset_left
   · rw [hE t ht h1 h2]
-    exact (hσu t ht h1 h2).mul ((Matrix.isUnit_nonsing_inv_iff).mpr (hX.isUnit t ht h1 h2.le))
+    exact (hσu t ht h1 h2).mul ((Matrix.isUnit_nonsing_inv_iff).mpr (hX t ht h1 h2.le))
   · exact hderiv t ht h1 h2
-  · rw [hE t ht h1 h2, Matrix.mul_inv_rev, Matrix.nonsing_inv_nonsing_inv _ (hXd t ht h1 h2.le)]
-    exact hX.posSemidef t ht h1 h2
+
+/-- **Theorem 7.43, (iii) ⇒ (iv).** If `(X; U)` is a conjoined basis with `X` invertible on
+`[a, b]` and `X (X^σ)⁻¹ B ≥ 0` on `[a, b)`, then `Q = U X⁻¹` is a Hermitian solution of the
+Riccati equation (7.11) on `[a, b]` with `(I + μ (A + B Q))⁻¹ B ≥ 0` on `[a, b)`. -/
+theorem isRiccatiSolOn_of_conjoinedBasis {X U : ℝ → Matrix n n 𝕂} {a b : ℝ} (hb : b ∈ T)
+    (hZ : IsConjoinedBasis T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t))
+      (fun t ↦ fromRows (X t) (U t)))
+    (hX : HasNoFocalPointsIcc T B X a b) :
+    IsRiccatiSolOn T A B C D (fun t ↦ U t * (X t)⁻¹) a b ∧
+      ∀ t ∈ T, a ≤ t → t < b →
+        ((1 + T.μ t • (A t + B t * (U t * (X t)⁻¹)))⁻¹ * B t).PosSemidef := by
+  refine ⟨isRiccatiSolOn_of_isUnit hb hZ hX.isUnit, fun t ht h1 h2 ↦ ?_⟩
+  have hsol := isMSolution_fromRows_iff.mp hZ.isMSolution
+  rw [one_add_smul_eq_sigma_mul_inv hsol (T.mem_kappa_of_lt ht hb h2) (hX.isUnit t ht h1 h2.le),
+    Matrix.mul_inv_rev, Matrix.nonsing_inv_nonsing_inv _
+      ((Matrix.isUnit_iff_isUnit_det _).mp (hX.isUnit t ht h1 h2.le))]
+  exact hX.posSemidef t ht h1 h2
 
 /-! ### (iv) ⇒ (iii) -/
 

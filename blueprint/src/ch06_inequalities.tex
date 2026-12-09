@@ -603,7 +603,7 @@ $2 \operatorname{Re} \eta^* \xi = 2 \int_r^s \operatorname{Re} (W\eta)^* B u \le
 \lean{TimeScale.Symplectic.IsAdmissibleSymp.exists_max, TimeScale.Inequalities.HamHyp.isPosDefSymp,
   TimeScale.Inequalities.HamHyp.isDisconjugate}
 \leanok
-\uses{thm:6_45, lem:6_43_pw, thm:7_43_i_ii}
+\uses{thm:6_45, lem:6_43_pw, thm:7_43_i_ii_normal}
 Suppose that for every $c \in (a, b)$, $F(b, c)$ and $F(c, a)$ are invertible and
 $\int_a^b \nu(t)\,\ddelta t < 4/\lambda_c$, and that (6.12) is dense normal on $[a, s]$ for every
 dense or right-dense $s \in (a, b]$. Then $\mathcal{F}$ is positive definite and (6.12) is
@@ -614,8 +614,7 @@ disconjugate on $[a, b]$.
 Let $z$ be admissible with $x(a) = x(b) = 0$, $x \not\equiv 0$, and let $|x(c)|$ be maximal. As
 in Theorem 6.45, $\int_a^b u^* B u \ge 4 |x(c)|^2 / \lambda_c$ and
 $\int_a^b (x^\sigma)^* G x^\sigma \le |x(c)|^2 \int_a^b \nu$, so $\mathcal{F}(z) > 0$. Then apply
-Theorem 7.43 (i) $\Rightarrow$ (ii); at a right-dense $t$, normality makes $\hat X(t)$ invertible
-and $\hat X \hat X^{-1} B = B \ge 0$.
+Theorem 7.43 (i) $\Rightarrow$ (ii) under normality at dense and right-dense points.
 \end{proof}
 
 \begin{theorem}[Theorem 6.48]
