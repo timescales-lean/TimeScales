@@ -92,3 +92,8 @@ public import TimeScales.Systems.Higher.AbelExamples
 public import TimeScales.Systems.Asymptotic.DichotomyExamples
 public import TimeScales.Systems.Asymptotic.HartmanWintner
 public import TimeScales.Systems.Matrix.Spectrum
+public import TimeScales.Symplectic.Basic
+public import TimeScales.Symplectic.MoorePenrose
+public import TimeScales.Symplectic.Systems
+public import TimeScales.Symplectic.ConjoinedBases
+public import TimeScales.Symplectic.FocalPoints
