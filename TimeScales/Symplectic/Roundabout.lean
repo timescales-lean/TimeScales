@@ -47,7 +47,8 @@ The implications (iii) ⇒ (i) and (iv) ⇒ (i) are in `TimeScales.Symplectic.Ro
   basis has this property, so (iii) ⇔ (iv) holds as stated.
 * An admissible `z = (x; u)` is given with an explicit derivative `x'` of `x`, and `x` and `u` are
   piecewise smooth on one common partition of `[a, b]`.
-* The hard implications (i) ⇒ (ii) ⇒ (iii), which use dense normality, are not yet formalized.
+* The hard implications (i) ⇒ (ii) ⇒ (iii) are in `RoundaboutDisconj.lean`,
+  `RoundaboutLegendre.lean`, `RoundaboutPerturb.lean` and `RoundaboutJacobi.lean`.
 -/
 
 @[expose] public section

@@ -467,6 +467,67 @@ $\mu \operatorname{Re} d^* X (X^\sigma)^{-1} B d \ge 0$; at right-dense $t$ the 
 gives $B \ge 0$. The converse is Picone's identity.
 \end{proof}
 
+\begin{lemma}[Picone's identity with singular $X$]
+\label{lem:7_43_picone_step}
+\lean{TimeScale.Symplectic.symp_step_identity, TimeScale.Symplectic.picone_step,
+  TimeScale.Symplectic.piconeP, TimeScale.Symplectic.piconeRem,
+  TimeScale.Symplectic.picone_scattered}
+\uses{thm:7_43_iii_iv, lem:7_33, def:7_36}
+\leanok
+Let $(X; U)$ be a conjoined basis, $t$ right-scattered with $\operatorname{Ker} X^\sigma \subseteq
+\operatorname{Ker} X$, and $z = (x; u)$ with $x = X c$ and $x^\sigma = x + \mu (A x + B u)$. Then
+$x^\sigma = X^\sigma c'$ for some $c'$, and with $w = u - U X^\dagger x$,
+$\mu z^* W z = x^{\sigma *} U^\sigma (X^\sigma)^\dagger x^\sigma - x^* U X^\dagger x +
+\mu w^* X (X^\sigma)^\dagger B w$.
+\end{lemma}
+\begin{proof}
+\leanok
+Lemma 7.33 gives $\operatorname{Im} \mu B \subseteq \operatorname{Im} X^\sigma$. Expanding with
+$X^\sigma (c' - c) = \mu B w$, the identity reduces to
+$(I + \mu D)^* X^\sigma - \mu B^* U^\sigma = X$, which follows from $S$ being symplectic, and
+$X (c' - c) = X (X^\sigma)^\dagger X^\sigma (c' - c)$.
+\end{proof}
+
+\begin{lemma}[Picone's inequality]
+\label{lem:7_43_picone_mono}
+\lean{TimeScale.Symplectic.piconeP_sub_add_eq_of_isUnit, TimeScale.Symplectic.piconeP_le_deltaIntegral,
+  TimeScale.Symplectic.sympFunctional_split, TimeScale.Symplectic.piconeP_le_of_noFocal}
+\uses{lem:7_43_picone_step, lem:7_43_bil, thm:7_43_iii_iv, thm:induction}
+\leanok
+Let $(X; U)$ be a conjoined basis with $X(a) = 0$, $\operatorname{Ker} X^\sigma \subseteq
+\operatorname{Ker} X$ and $X (X^\sigma)^\dagger B \ge 0$ on $(a, b)$, and $X$ invertible at the
+left-dense and right-dense points of $(a, b]$. If $z$ is admissible with $x(a) = 0$, then for
+$s \in (a, b]$, $x(s) \in \operatorname{Im} X(s)$ and
+$x^*(s) U(s) X^\dagger(s) x(s) \le \int_a^s z^* W z \,\ddelta t$.
+\end{lemma}
+\begin{proof}
+\leanok
+By the induction principle from $\alpha$, using the previous lemma at right-scattered points and
+Picone's identity with invertible $X$ near dense points. At a right-dense $a$, subtract the
+solution $\tilde Z d$ that matches $x$ at $\alpha > a$, split it off with the bilinear identity,
+and let $\alpha \to a$.
+\end{proof}
+
+\begin{theorem}[Theorem 7.43, (ii) $\Rightarrow$ (i)]
+\label{thm:7_43_ii_i}
+\lean{TimeScale.Symplectic.isPosDefSymp_of_noFocal,
+  TimeScale.Symplectic.isPosDefSymp_of_isDisconjugate, TimeScale.Symplectic.reid_i_iff_ii}
+\uses{lem:7_43_picone_mono, thm:7_43_i_ii_normal, def:7_39, def:7_41}
+\leanok
+If (7.2) is disconjugate on $[a, b]$ and the principal solution at $a$ has $\hat X(t)$ invertible
+at the left-dense and right-dense points of $(a, b]$, then $\mathcal{F}$ is positive definite. If
+(7.2) is dense normal on $[a, s]$ for every left-dense $s \in (a, b]$ and every $s$ with
+$\sigma(s) = s$, then $\mathcal{F} > 0$ if and only if (7.2) is disconjugate and $\hat X$ is
+invertible at those points. Definition 7.39 asks invertibility only at points that are both
+left-dense and right-dense, and with that alone the implication fails.
+\end{theorem}
+\begin{proof}
+\leanok
+Picone's inequality at $s = b$ gives $\mathcal{F} \ge 0$. If $\mathcal{F}(z) = 0$, then
+$\int_a^s z^* W z = x^* U X^\dagger x$ at every $s \in (a, b]$, so all Picone remainders vanish,
+and a backward induction from $b$ gives $x \equiv 0$.
+\end{proof}
+
 \chapter{Transformations and trigonometric systems (\S 7.3)}
 
 \begin{theorem}[Theorem 7.44]

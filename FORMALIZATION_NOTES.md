@@ -1388,7 +1388,8 @@ Lean sources: `TimeScales/Symplectic/`. Throughout, `𝒥 = (0 I; -I 0)` is `Tim
 89. **Definition 7.39.** The interval in the kernel and positivity conditions was lost in our
     copy. We read it as the points `t ∈ T` with `a < t < b`, while invertibility of `X` is asked at
     the dense points of `(a, b]` (`TimeScale.Symplectic.HasNoFocalPoints`). Theorem 7.47 is proved
-    pointwise, so it holds for any such reading.
+    pointwise, so it holds for any such reading. A dense point is left-dense and right-dense
+    (`TimeScale.IsDense`, Definition 1.1); for Theorem 7.43 (ii) ⇒ (i) see note 97.
 
 90. **Theorem 7.32** is stated for the whole time scale (`I = T`):
     `TimeScale.Symplectic.isRiccatiSol_of_conjoinedBasis`,
@@ -1486,7 +1487,26 @@ Lean sources: `TimeScales/Symplectic/`. Throughout, `𝒥 = (0 I; -I 0)` is `Tim
       `ℱ(z) + |x(a)|² / ε > 0` for small `ε`. The cutoff and jump test pairs of (i) ⇒ (ii)
       (`TimeScale.Symplectic.exists_jump_solution`, for any solution) and the Legendre condition
       then show that `X` is invertible on `[a, b]` with `X (X^σ)⁻¹ B ≥ 0` on `[a, b)`.
-    - **Not yet formalized:** (ii) ⇒ (i) (or (ii) ⇒ (iii)).
+    - **(ii) ⇒ (i)** (`TimeScale.Symplectic.isPosDefSymp_of_isDisconjugate`, in
+      `TimeScales/Symplectic/RoundaboutJacobi.lean`). Lean asks, in addition to disconjugacy, that
+      the principal solution `X̂(t)` at `a` be invertible at every `t ∈ (a, b]` that is left-dense
+      **or** right-dense. Definition 7.39 (note 89) asks this only at points that are both, and
+      with that alone the implication is false. Counterexample: `T = [0, 1] ∪ {2}`, `a = 0`,
+      `b = 2`, and the Sturm–Liouville equation `x^ΔΔ + π² x^σ = 0` written as (7.2). On `[0, 1]`
+      the principal solution is `X̂(t) = -sin(πt)/π`, which vanishes only at the left-dense,
+      right-scattered point `1`. It has no focal points in `(0, 2]` in Lean's sense (the kernel
+      and positivity conditions hold at `1` because `X̂(1) = 0`), but the pair `x = sin(πt)` on
+      `[0, 1]`, `x(2) = 0`, `u = π cos(πt)` on `[0, 1)`, `u(1) = 0` is admissible with `ℱ = 0`.
+      Hilscher (2001) and Došlý and Hilscher (2001) read "dense" as left-dense or right-dense,
+      and then the extra hypothesis is part of disconjugacy. Under dense normality at the
+      left-dense points and at the points with `σ(s) = s`, the extra hypothesis follows from (i),
+      and Lean proves (i) ⇔ (ii) in that form (`TimeScale.Symplectic.reid_i_iff_ii`).
+      The proof avoids Došlý and Hilscher's extended Picone identity: a Picone identity with
+      Moore–Penrose inverses at right-scattered points (`TimeScale.Symplectic.picone_scattered`)
+      and the induction principle give `x* U X† x |_α^t ≤ ∫_α^t z* W z` whenever
+      `x(α) ∈ Im X(α)` (`TimeScale.Symplectic.piconeP_le_deltaIntegral`). At a right-dense `a`,
+      Lean subtracts the solution `Z̃ d` of the associated basis that matches `x` at `α > a` and
+      lets `α → a` (`TimeScale.Symplectic.piconeP_le_of_noFocal`).
 
     **Other items not formalized in Chapter 7:** Exercise 7.22 (the higher order Sturm–Liouville
     difference equation as a Hamiltonian system; its matrices are garbled in our copy);

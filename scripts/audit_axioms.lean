@@ -1573,6 +1573,14 @@ Every line must report only [propext, Classical.choice, Quot.sound].
 #print axioms TimeScale.Symplectic.exists_isPosDefSympEps
 #print axioms TimeScale.Symplectic.exists_conjoinedBasis_of_isPosDefSymp
 #print axioms TimeScale.Symplectic.reid_i_iff_iii
+#print axioms TimeScale.Symplectic.picone_step
+#print axioms TimeScale.Symplectic.picone_scattered
+#print axioms TimeScale.Symplectic.piconeP_le_deltaIntegral
+#print axioms TimeScale.Symplectic.sympFunctional_split
+#print axioms TimeScale.Symplectic.piconeP_le_of_noFocal
+#print axioms TimeScale.Symplectic.isPosDefSymp_of_noFocal
+#print axioms TimeScale.Symplectic.isPosDefSymp_of_isDisconjugate
+#print axioms TimeScale.Symplectic.reid_i_iff_ii
 #print axioms TimeScale.Inequalities.HamHyp.isSymplecticSys
 #print axioms TimeScale.Inequalities.HamHyp.ham_rel
 #print axioms TimeScale.Inequalities.HamHyp.sympIntegrand_eq

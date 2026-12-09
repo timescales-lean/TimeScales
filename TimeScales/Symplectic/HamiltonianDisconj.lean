@@ -388,19 +388,6 @@ theorem _root_.TimeScale.Inequalities.HamHyp.qf_inv_le_of_admissible (h : HamHyp
   linarith
 
 omit [DecidableEq n] in
-/-- Along an admissible pair, `x + μ x' = x^σ` on `[a, b)`. -/
-theorem IsAdmissibleSymp.add_smul_eq_sigma {A B : ℝ → Matrix n n 𝕂} {a b : ℝ}
-    {x x' u : ℝ → Matrix n Unit 𝕂} (h : IsAdmissibleSymp T A B a b x x' u) {t : ℝ} (ht : t ∈ T)
-    (hat : a ≤ t) (htb : t < b) : x t + T.μ t • x' t = x (T.σ t) := by
-  obtain ⟨⟨N, τ, v, v', w, h0, hN, hT, hmono, hp⟩, -⟩ := h
-  obtain ⟨i, hi, h1, h2⟩ := exists_piece_lt (τ := τ) (h0 ▸ hat) (hN ▸ htb)
-  obtain ⟨-, hd, -, hxv, hxw⟩ := hp i hi
-  have he := hT (i + 1) hi
-  have hκ := T.mem_kappa_of_lt ht he h2
-  rw [hxv t ht h1 h2.le, (hxw t ht h1 h2).1, ← (hd t hκ).sigma ht,
-    hxv _ (T.sigma_mem ht) (h1.trans (T.le_sigma t)) (T.sigma_le_of_lt he h2)]
-
-omit [DecidableEq n] in
 /-- Along an admissible pair, `(x + μ x')* G (x + μ x')` is integrable on `[a, b)`. -/
 theorem IsAdmissibleSymp.integrableOn_sigma {A B G : ℝ → Matrix n n 𝕂} {a b : ℝ}
     {x x' u : ℝ → Matrix n Unit 𝕂} (h : IsAdmissibleSymp T A B a b x x' u)
