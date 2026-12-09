@@ -577,13 +577,46 @@ while $\int (x^\sigma)^* G x^\sigma \le |x(c)|^2 \int \nu$.
 If $A = 0$, then $W = I$ and $F = \int_a^b B(t)\,\ddelta t$; if also $B = I$, then $F = (b - a) I$.
 \end{remark}
 
+\begin{lemma}[Lemma 6.43 for piecewise admissible pairs]
+\label{lem:6_43_pw}
+\lean{TimeScale.Inequalities.HamHyp.isSymplecticSys, TimeScale.Inequalities.HamHyp.ham_rel,
+  TimeScale.Inequalities.HamHyp.sympIntegrand_eq, TimeScale.Symplectic.IsAdmissibleSymp.restrict,
+  TimeScale.Inequalities.HamHyp.deltaIntegral_piece,
+  TimeScale.Inequalities.HamHyp.two_re_le_of_admissible,
+  TimeScale.Inequalities.HamHyp.qf_inv_le_of_admissible}
+\leanok
+\uses{lem:6_43, def:7_41, thm:7_17}
+(6.12) is the symplectic system with $S = (\Lambda A, \Lambda B; -G\Lambda, -\mu G \Lambda B - A^*)$,
+$\Lambda = (I - \mu A)^{-1}$, and the integrand of $\mathcal{F}$ is $u^* B u - (x^\sigma)^* G x^\sigma$.
+For $z = (x; u)$ admissible on $[r, s]$ in the sense of Definition 7.41 and $F(s, r)$ invertible,
+$\int_r^s u^* B u \,\ddelta t \ge \xi^* F^{-1} \xi$ with $\xi = W^*(s, p) x(s) - W^*(r, p) x(r)$.
+\end{lemma}
+\begin{proof}
+\leanok
+On each smooth piece, $(\eta^* W^* x)^\ddelta = (W\eta)^* B u$; summing over the pieces,
+$2 \operatorname{Re} \eta^* \xi = 2 \int_r^s \operatorname{Re} (W\eta)^* B u \le \eta^* F \eta +
+\int_r^s u^* B u$. Take $\eta = F^{-1} \xi$.
+\end{proof}
+
 \begin{theorem}[Theorem 6.47]
 \label{thm:6_47}
-\uses{thm:6_45}
-If $\int_a^b \nu(t)\,\ddelta t < 4/\lambda$, then (6.12) is disconjugate on $[a, b]$. Not yet
-formalized: the proof needs the implication (i) $\Rightarrow$ (ii) of Reid's roundabout theorem
-(Theorem 7.43).
+\lean{TimeScale.Symplectic.IsAdmissibleSymp.exists_max, TimeScale.Inequalities.HamHyp.isPosDefSymp,
+  TimeScale.Inequalities.HamHyp.isDisconjugate}
+\leanok
+\uses{thm:6_45, lem:6_43_pw, thm:7_43_i_ii}
+Suppose that for every $c \in (a, b)$, $F(b, c)$ and $F(c, a)$ are invertible and
+$\int_a^b \nu(t)\,\ddelta t < 4/\lambda_c$, and that (6.12) is dense normal on $[a, s]$ for every
+dense or right-dense $s \in (a, b]$. Then $\mathcal{F}$ is positive definite and (6.12) is
+disconjugate on $[a, b]$.
 \end{theorem}
+\begin{proof}
+\leanok
+Let $z$ be admissible with $x(a) = x(b) = 0$, $x \not\equiv 0$, and let $|x(c)|$ be maximal. As
+in Theorem 6.45, $\int_a^b u^* B u \ge 4 |x(c)|^2 / \lambda_c$ and
+$\int_a^b (x^\sigma)^* G x^\sigma \le |x(c)|^2 \int_a^b \nu$, so $\mathcal{F}(z) > 0$. Then apply
+Theorem 7.43 (i) $\Rightarrow$ (ii); at a right-dense $t$, normality makes $\hat X(t)$ invertible
+and $\hat X \hat X^{-1} B = B \ge 0$.
+\end{proof}
 
 \begin{theorem}[Theorem 6.48]
 \label{thm:6_48}

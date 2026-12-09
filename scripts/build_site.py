@@ -153,7 +153,7 @@ BP_MODULES = [
     (
         "TimeScales/Inequalities/Opial.lean",
         "§6.1–6.6",
-        "Comparison, Hölder, Jensen, Opial, Wirtinger and Lyapunov inequalities (scalar and for linear Hamiltonian systems); upper and lower solutions",
+        "Comparison, Hölder, Jensen, Opial, Wirtinger and Lyapunov inequalities (scalar and for linear Hamiltonian systems) and a disconjugacy criterion; upper and lower solutions",
         "ch06_inequalities",
     ),
     (

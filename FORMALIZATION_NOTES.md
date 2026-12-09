@@ -1327,10 +1327,22 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
     (`TimeScale.Inequalities.continuous_lamMax`), so `ν = λ_max ∘ G` is rd-continuous. Remark 6.46
     is `TimeScale.Inequalities.hamF_of_A_eq_zero` and `..._of_B_eq_one`.
 
-    **Not formalized in §6.5:** Theorem 6.47 (disconjugacy of (6.12)). Its proof, like that of
-    Theorem 6.40, goes through positive definiteness of the quadratic functional, and for systems
-    this needs the implication (i) ⇒ (ii) of Reid's roundabout theorem (Theorem 7.43), which is not
-    yet formalized (note 97).
+    **Theorem 6.47** (`TimeScale.Inequalities.HamHyp.isDisconjugate`, in
+    `TimeScales/Symplectic/HamiltonianDisconj.lean`). As the book indicates, the proof goes
+    through positive definiteness of the functional (`TimeScale.Inequalities.HamHyp.isPosDefSymp`)
+    and the implication (i) ⇒ (ii) of Theorem 7.43 (Ch. 7 note 97). Choices:
+    - "Disconjugate" is Definition 7.39 for (6.12) written as the symplectic system with
+      `S = (ΛA ΛB; -GΛ, -μGΛB - A*)`, `Λ = (I - μA)⁻¹` (Example 7.21).
+    - The book's hypothesis refers to "the notation from Theorem 6.45", whose `λ` depends on the
+      maximum point `c` of a solution. Lean asks, for every `c ∈ (a, b)`, that `F(b, c)` and
+      `F(c, a)` be invertible and `∫_a^b ν < 4 / λ_c` with `λ_c` the largest eigenvalue of
+      `∫_a^b W*(t, c) B W(t, c) Δt`.
+    - Theorem 7.43 assumes dense normality, and the book's Theorem 6.47 states none. Lean asks
+      that (6.12) be dense normal on `[a, s]` for every dense or right-dense `s ∈ (a, b]`. At a
+      right-dense point this makes `X̂` invertible, which supplies the right-dense hypothesis of
+      `TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp` (there it reads `B ≥ 0`).
+    - Lemma 6.43 is reproved for the piecewise admissible pairs of Definition 7.41
+      (`TimeScale.Inequalities.HamHyp.qf_inv_le_of_admissible`).
 
 ### §6.6
 

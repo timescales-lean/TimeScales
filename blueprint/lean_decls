@@ -1274,6 +1274,16 @@ TimeScale.Symplectic.isHermitian_mul_pinv_mul_of_ker
 TimeScale.Symplectic.exists_jump_principal
 TimeScale.Symplectic.posSemidef_principalSol_of_isPosDefSymp
 TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp
+TimeScale.Inequalities.HamHyp.isSymplecticSys
+TimeScale.Inequalities.HamHyp.ham_rel
+TimeScale.Inequalities.HamHyp.sympIntegrand_eq
+TimeScale.Symplectic.IsAdmissibleSymp.restrict
+TimeScale.Symplectic.IsAdmissibleSymp.exists_max
+TimeScale.Inequalities.HamHyp.deltaIntegral_piece
+TimeScale.Inequalities.HamHyp.two_re_le_of_admissible
+TimeScale.Inequalities.HamHyp.qf_inv_le_of_admissible
+TimeScale.Inequalities.HamHyp.isPosDefSymp
+TimeScale.Inequalities.HamHyp.isDisconjugate
 TimeScale.Symplectic.IsTransformation
 TimeScale.Symplectic.transformSys
 TimeScale.Symplectic.IsTransformation.deriv_conjTranspose_mul
