@@ -115,6 +115,7 @@ public import TimeScales.Symplectic.Roundabout
 public import TimeScales.Symplectic.RoundaboutPicone
 public import TimeScales.Symplectic.RoundaboutDisconj
 public import TimeScales.Symplectic.RoundaboutLegendre
+public import TimeScales.Symplectic.RoundaboutPerturb
 public import TimeScales.Symplectic.HamiltonianDisconj
 public import TimeScales.Symplectic.Transformation
 public import TimeScales.Symplectic.ReductionOfOrder

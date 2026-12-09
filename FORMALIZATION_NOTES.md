@@ -1476,7 +1476,17 @@ Lean sources: `TimeScales/Symplectic/`. Throughout, `𝒥 = (0 I; -I 0)` is `Tim
       right-dense `t` this makes `X̂(t)` invertible, so `hLeg` reduces to `B(t) ≥ 0`, which the
       Legendre condition supplies. Hilscher's "dense point" means left-dense or right-dense, so
       this hypothesis is weaker than the paper's dense normality.
-    - **Not yet formalized:** (ii) ⇒ (iii).
+    - **(i) ⇒ (iii)** (`TimeScale.Symplectic.exists_conjoinedBasis_of_isPosDefSymp`, with
+      `TimeScale.Symplectic.reid_i_iff_iii`, in `TimeScales/Symplectic/RoundaboutPerturb.lean`).
+      Hilscher proves (ii) ⇒ (iii) with the conjoined basis `X(a) = ε I`, `U(a) = I` and
+      positivity results for general boundary conditions that rest on the extended Picone
+      identity with Moore–Penrose inverses. Lean starts from (i) instead and needs neither that
+      identity nor normality: a Wronskian argument shows every reachable `x(a)` (with `x(b) = 0`)
+      lies in `Im X̌(a)` for the principal solution `Ž` at `b`, and subtracting `Ž c` gives
+      `ℱ(z) + |x(a)|² / ε > 0` for small `ε`. The cutoff and jump test pairs of (i) ⇒ (ii)
+      (`TimeScale.Symplectic.exists_jump_solution`, for any solution) and the Legendre condition
+      then show that `X` is invertible on `[a, b]` with `X (X^σ)⁻¹ B ≥ 0` on `[a, b)`.
+    - **Not yet formalized:** (ii) ⇒ (i) (or (ii) ⇒ (iii)).
 
     **Other items not formalized in Chapter 7:** Exercise 7.22 (the higher order Sturm–Liouville
     difference equation as a Hamiltonian system; its matrices are garbled in our copy);

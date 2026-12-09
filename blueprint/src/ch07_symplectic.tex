@@ -328,7 +328,8 @@ $x \equiv 0$.
 \label{lem:7_43_tests}
 \lean{TimeScale.Symplectic.fromRows_conjTranspose_Mmat_mul,
   TimeScale.Symplectic.deltaIntegral_sympIntegrand_of_isMSolution,
-  TimeScale.Symplectic.exists_cutoff_solution, TimeScale.Symplectic.exists_jump_principal,
+  TimeScale.Symplectic.exists_cutoff_solution, TimeScale.Symplectic.exists_jump_solution,
+  TimeScale.Symplectic.exists_jump_principal,
   TimeScale.Symplectic.IsPosDefSymp.eq_zero_of_eq_zero}
 \uses{def:7_41, thm:7_40}
 \leanok
@@ -408,6 +409,62 @@ $\mathcal{F}$ is positive definite on $[a, b]$, then (7.2) is disconjugate on $[
 At a right-dense $t \in (a, b)$, normality makes $\hat X(t)$ invertible, so
 $\hat X \hat X^\dagger B = B$, and $B(t) \ge 0$ by the Legendre condition for the principal
 solution. Then apply the previous theorem.
+\end{proof}
+
+\begin{lemma}[Bilinear identity]
+\label{lem:7_43_bil}
+\lean{TimeScale.Symplectic.isHermitian_symW, TimeScale.Symplectic.sympBil,
+  TimeScale.Symplectic.sympIntegrand_add, TimeScale.Symplectic.deltaIntegral_sympBil,
+  TimeScale.Symplectic.IsAdmissibleSymp.sub_sol, TimeScale.Symplectic.IsAdmissibleSymp.integrableOn,
+  TimeScale.Symplectic.IsAdmissibleSymp.sympFunctional_eq_zero}
+\uses{def:7_41, thm:7_40}
+\leanok
+For symplectic $S$ the matrix $W = S^*\mathcal{M} + \mathcal{M}S + \mu S^*\mathcal{M}S$ is
+Hermitian. If $\hat z$ solves (7.2) and $z$ is admissible on $[a, b]$, then
+$\int_a^b \operatorname{Re} \hat z^* W z \,\ddelta t = \operatorname{Re} \hat u^* x \big|_a^b$.
+\end{lemma}
+\begin{proof}
+\leanok
+$W - W^* = -(S^*\mathcal{J} + \mathcal{J}S + \mu S^*\mathcal{J}S) = 0$. On each smooth piece,
+$\hat z^* W z = (\hat u^\ddelta)^* x + (\hat u^\sigma)^* x^\ddelta = (\hat u^* x)^\ddelta$.
+\end{proof}
+
+\begin{lemma}[Reachability and a free left end]
+\label{lem:7_43_eps}
+\lean{TimeScale.Symplectic.conjTranspose_mul_eq_zero_of_reach, TimeScale.Symplectic.IsPosDefSympEps,
+  TimeScale.Symplectic.exists_isPosDefSympEps}
+\uses{lem:7_43_bil, lem:7_43_tests, thm:7_23}
+\leanok
+Let $\mathcal{F}$ be positive definite on $[a, b]$ and $\check Z$ the principal solution at $b$.
+If $\check X^*(a) \eta = 0$, then $\eta^* x(a) = 0$ for every admissible $z$ with $x(b) = 0$.
+Consequently there is $\varepsilon > 0$ with $\mathcal{F}(z) + |x(a)|^2/\varepsilon > 0$ for every
+admissible $z$ with $x(b) = 0$, $x \not\equiv 0$.
+\end{lemma}
+\begin{proof}
+\leanok
+By the Wronskian identity, $\hat X(b)\eta = 0$ for the principal solution at $a$, so
+$\hat X \eta \equiv 0$ by positivity, and the bilinear identity gives $\eta^* x(a) = 0$. Hence
+$x(a) = \check X(a) c$ with $c = \check X^\dagger(a) x(a)$, and
+$\mathcal{F}(z) = \mathcal{F}(z - \check Z c) + \mathcal{F}(\check Z c) \ge
+-\operatorname{Re} (\check U(a) c)^* x(a) \ge -K |x(a)|^2$.
+\end{proof}
+
+\begin{theorem}[Theorem 7.43, (i) $\Leftrightarrow$ (iii)]
+\label{thm:7_43_i_iii}
+\lean{TimeScale.Symplectic.exists_conjoinedBasis_eps,
+  TimeScale.Symplectic.exists_conjoinedBasis_of_isPosDefSymp, TimeScale.Symplectic.reid_i_iff_iii}
+\uses{lem:7_43_eps, lem:7_43_legendre, lem:7_43_tests, thm:7_43_i}
+\leanok
+$\mathcal{F}$ is positive definite on $[a, b]$ if and only if (7.2) has a conjoined basis $(X; U)$
+with $X$ invertible on $[a, b]$ and $X (X^\sigma)^{-1} B \ge 0$ on $[a, b)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Take the conjoined basis with $X(a) = \varepsilon I$, $U(a) = I$. If $X(t) c = 0$, the cutoff of
+$Xc$ at $t$ has $\mathcal{F} + |x(a)|^2/\varepsilon = 0$, so $Xc \equiv 0$ and $c = 0$. At
+right-scattered $t$ the jump pair with $X^\sigma c = \mu B d$ gives
+$\mu \operatorname{Re} d^* X (X^\sigma)^{-1} B d \ge 0$; at right-dense $t$ the Legendre condition
+gives $B \ge 0$. The converse is Picone's identity.
 \end{proof}
 
 \chapter{Transformations and trigonometric systems (\S 7.3)}

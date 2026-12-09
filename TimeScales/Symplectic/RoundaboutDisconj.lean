@@ -321,28 +321,23 @@ theorem isHermitian_mul_pinv_mul_of_ker {X U : ℝ → Matrix n n 𝕂}
   rw [← key, conjTranspose_smul, star_trivial] at this
   exact smul_right_injective _ hμ this
 
-/-- **The jump construction.** At a right-scattered `t ∈ [a, b)`, if `X̂(σ(t)) c = μ(t) B(t) d`,
-then `x = X̂ c` on `[a, t]`, `x = 0` on `[σ(t), b]`, with `u = Û c - d` at `t`, is admissible
-and `ℱ = Re d* X̂(t) c`. -/
-theorem exists_jump_principal
+/-- **The jump construction.** Let `(x̂; û)` solve (7.2). At a right-scattered `t ∈ [a, b)`, if
+`x̂(σ(t)) = μ(t) B(t) d`, then `x = x̂` on `[a, t]`, `x = 0` on `[σ(t), b]`, with `u = û - d` at
+`t`, is admissible and `ℱ = Re d* x̂(t) - Re û(a)* x̂(a)`. -/
+theorem exists_jump_solution
     (hS : IsSymplecticSys T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)))
     (ha : a ∈ T) (hb : b ∈ T) {t : ℝ} (ht : t ∈ T) (hat : a ≤ t) (htb : t < b)
-    (hμ : T.μ t ≠ 0) (c d : Matrix n Unit 𝕂)
-    (hc : (principalSol T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)) a (T.σ t)).toRows₁ * c =
-      T.μ t • (B t * d)) :
-    ∃ x x' u : ℝ → Matrix n Unit 𝕂, IsAdmissibleSymp T A B a b x x' u ∧ x a = 0 ∧ x b = 0 ∧
-      x t = (principalSol T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)) a t).toRows₁ * c ∧
+    (hμ : T.μ t ≠ 0) {xs us : ℝ → Matrix n Unit 𝕂}
+    (hz : IsMSolution T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t))
+      (fun t ↦ fromRows (xs t) (us t)))
+    (d : Matrix n Unit 𝕂) (hc : xs (T.σ t) = T.μ t • (B t * d)) :
+    ∃ x x' u : ℝ → Matrix n Unit 𝕂, IsAdmissibleSymp T A B a b x x' u ∧
+      (∀ s ∈ T, a ≤ s → s ≤ t → x s = xs s) ∧ x b = 0 ∧ x t = xs t ∧
       sympFunctional T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)) a b x u =
-        RCLike.re ((dᴴ * ((principalSol T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)) a
-          t).toRows₁ * c)) () ()) := by
+        RCLike.re ((dᴴ * xs t) () ()) - RCLike.re (((us a)ᴴ * xs a) () ()) := by
   classical
   set S : ℝ → Matrix (n ⊕ n) (n ⊕ n) 𝕂 := fun t ↦ fromBlocks (A t) (B t) (C t) (D t) with hSdef
-  set X : ℝ → Matrix n n 𝕂 := fun s ↦ (principalSol T S a s).toRows₁ with hX
-  set U : ℝ → Matrix n n 𝕂 := fun s ↦ (principalSol T S a s).toRows₂ with hU
-  have hz := isMSolution_principalSol_mul hS ha c
   have hsol := isMSolution_fromRows_iff.mp hz
-  obtain ⟨hXa, -⟩ := principalSol_toRows_self hS ha
-  have hXa' : X a = 0 := hXa
   obtain ⟨hA, hB, -, -⟩ := isRdContinuous_toBlocks hS.rdContinuous
   have hxc := continuousOn_of_hasMDerivAt_kappa (fun s hs ↦ (hsol s hs).1)
   have huc := continuousOn_of_hasMDerivAt_kappa (fun s hs ↦ (hsol s hs).2)
@@ -354,31 +349,31 @@ theorem exists_jump_principal
   have htκ := T.mem_kappa_of_lt ht hb htb
   -- points of `T` in `[t, σ(t)]`
   have hpts : ∀ s ∈ T, t < s → T.σ t ≤ s := fun s hs h ↦ T.sigma_le_of_lt hs h
-  set α := X t * c with hα
+  set α := xs t with hα
   set W : Matrix n Unit 𝕂 := -(T.μ t)⁻¹ • α with hW
   set C0 : Matrix n Unit 𝕂 := α - t • W with hC0
   -- the relation at `t`
-  have hrel : A t * α + B t * (U t * c - d) = W := by
-    have h1 : X (T.σ t) * c = α + T.μ t • (A t * α + B t * (U t * c)) :=
+  have hrel : A t * α + B t * (us t - d) = W := by
+    have h1 : xs (T.σ t) = α + T.μ t • (A t * α + B t * (us t)) :=
       (hsol t htκ).1.sigma ht
-    have h2 : T.μ t • (A t * α + B t * (U t * c - d)) = -α := by
-      have h3 : α + T.μ t • (A t * α + B t * (U t * c)) = T.μ t • (B t * d) := h1.symm.trans hc
+    have h2 : T.μ t • (A t * α + B t * (us t - d)) = -α := by
+      have h3 : α + T.μ t • (A t * α + B t * (us t)) = T.μ t • (B t * d) := h1.symm.trans hc
       rw [Matrix.mul_sub, ← add_sub_assoc, smul_sub, ← h3]; abel
-    calc A t * α + B t * (U t * c - d)
-        = (T.μ t)⁻¹ • (T.μ t • (A t * α + B t * (U t * c - d))) := by
+    calc A t * α + B t * (us t - d)
+        = (T.μ t)⁻¹ • (T.μ t • (A t * α + B t * (us t - d))) := by
           rw [smul_smul, inv_mul_cancel₀ hμ, one_smul]
       _ = W := by rw [h2, hW, smul_neg, neg_smul]
-  set xt : ℝ → Matrix n Unit 𝕂 := fun s ↦ if s ≤ t then X s * c else 0 with hxt
+  set xt : ℝ → Matrix n Unit 𝕂 := fun s ↦ if s ≤ t then xs s else 0 with hxt
   set ut : ℝ → Matrix n Unit 𝕂 := fun s ↦
-    if s < t then U s * c else if s = t then U t * c - d else 0 with hut
+    if s < t then us s else if s = t then us t - d else 0 with hut
   set xt' : ℝ → Matrix n Unit 𝕂 := fun s ↦
-    if s < t then A s * (X s * c) + B s * (U s * c) else if s = t then W else 0 with hxt'
+    if s < t then A s * (xs s) + B s * (us s) else if s = t then W else 0 with hxt'
   refine ⟨xt, xt', ut, ⟨⟨3, fun k ↦ if k = 0 then a else if k = 1 then t else
       if k = 2 then T.σ t else b,
-    fun i ↦ if i = 0 then (fun s ↦ X s * c) else if i = 1 then (fun s ↦ s • W + C0) else 0,
-    fun i ↦ if i = 0 then (fun s ↦ A s * (X s * c) + B s * (U s * c)) else
+    fun i ↦ if i = 0 then xs else if i = 1 then (fun s ↦ s • W + C0) else 0,
+    fun i ↦ if i = 0 then (fun s ↦ A s * (xs s) + B s * (us s)) else
       if i = 1 then (fun _ ↦ W) else 0,
-    fun i ↦ if i = 0 then (fun s ↦ U s * c) else if i = 1 then (fun _ ↦ U t * c - d) else 0,
+    fun i ↦ if i = 0 then us else if i = 1 then (fun _ ↦ us t - d) else 0,
     by simp, by simp, ?_, ?_, ?_⟩, ?_⟩, ?_, ?_, ?_, ?_⟩
   · intro i hi
     interval_cases i <;> simp [ha, ht, hσT, hb]
@@ -425,7 +420,7 @@ theorem exists_jump_principal
     · simp [xt, xt', ut, h, h.le]
     · simp only [xt, xt', ut, lt_irrefl, le_refl, ite_true, ite_false]; exact hrel.symm
     · simp [xt, xt', ut, not_le.mpr h, not_lt.mpr h.le, h.ne']
-  · simp [xt, hat, hXa']
+  · intro s _ _ h2; simp [xt, h2]
   · simp [xt, not_le.mpr htb]
   · simp [xt, hα]
   · -- the value of `ℱ`
@@ -448,7 +443,7 @@ theorem exists_jump_principal
         have hts := htσ.trans_le h1
         simp [sympIntegrand, xt, ut, not_le.mpr hts, not_lt.mpr hts.le, hts.ne'])
     have hmid : T.μ t * sympIntegrand T S xt ut t =
-        -RCLike.re (((U t * c - d)ᴴ * α) () ()) := by
+        -RCLike.re (((us t - d)ᴴ * α) () ()) := by
       simp only [sympIntegrand, xt, ut, le_refl, lt_irrefl, ite_true, ite_false, S,
         fromRows_conjTranspose_symW_mul]
       rw [hrel, hαW, Matrix.mul_zero, add_zero]
@@ -460,10 +455,30 @@ theorem exists_jump_principal
     rw [← (SelfAdjoint.deltaIntegral_add_adjacent_of_integrableOn (hat.trans (T.le_sigma t)) hσb
       h12.1 i3).2, ← h12.2, e1, e2, e3, hval, deltaIntegral_zero' _ _ hσb,
       T.deltaIntegral_sigma (fun _ ↦ sympIntegrand T S xt ut t) ht, smul_eq_mul, hmid]
-    simp only [hXa, Matrix.zero_mul, Matrix.mul_zero, Matrix.zero_apply, map_zero, sub_zero,
-      add_zero,
-      conjTranspose_sub, Matrix.sub_mul, Matrix.sub_apply, map_sub]
+    simp only [conjTranspose_sub, Matrix.sub_mul, Matrix.sub_apply, map_sub]
     ring
+
+
+/-- **The jump construction** for the principal solution: at a right-scattered `t ∈ [a, b)`, if
+`X̂(σ(t)) c = μ(t) B(t) d`, then `x = X̂ c` on `[a, t]`, `x = 0` on `[σ(t), b]`, with
+`u = Û c - d` at `t`, is admissible and `ℱ = Re d* X̂(t) c`. -/
+theorem exists_jump_principal
+    (hS : IsSymplecticSys T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)))
+    (ha : a ∈ T) (hb : b ∈ T) {t : ℝ} (ht : t ∈ T) (hat : a ≤ t) (htb : t < b)
+    (hμ : T.μ t ≠ 0) (c d : Matrix n Unit 𝕂)
+    (hc : (principalSol T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)) a (T.σ t)).toRows₁ * c =
+      T.μ t • (B t * d)) :
+    ∃ x x' u : ℝ → Matrix n Unit 𝕂, IsAdmissibleSymp T A B a b x x' u ∧ x a = 0 ∧ x b = 0 ∧
+      x t = (principalSol T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)) a t).toRows₁ * c ∧
+      sympFunctional T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)) a b x u =
+        RCLike.re ((dᴴ * ((principalSol T (fun t ↦ fromBlocks (A t) (B t) (C t) (D t)) a
+          t).toRows₁ * c)) () ()) := by
+  obtain ⟨hXa, -⟩ := principalSol_toRows_self hS ha
+  obtain ⟨x, x', u, hadm, hxa, hxb, hxt, hval⟩ :=
+    exists_jump_solution hS ha hb ht hat htb hμ (isMSolution_principalSol_mul hS ha c) d hc
+  refine ⟨x, x', u, hadm, ?_, hxb, hxt, ?_⟩
+  · rw [hxa a ha le_rfl hat, hXa, Matrix.zero_mul]
+  · rw [hval, hXa]; simp
 
 /-- **(i) ⇒ (ii) at right-scattered points.** If `ℱ > 0` and `t ∈ [a, b)` is right-scattered,
 then `X̂(t) X̂†(σ(t)) B(t) ≥ 0`. -/
