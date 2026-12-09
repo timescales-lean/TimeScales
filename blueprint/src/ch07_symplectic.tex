@@ -324,6 +324,54 @@ $\mathcal{F}(z) = 0$, then $Bw = 0$, so $x^\Delta = (A + BQ)x$ and $X^{-1}x$ is 
 $x \equiv 0$.
 \end{proof}
 
+\begin{lemma}[Test pairs built from the principal solution]
+\label{lem:7_43_tests}
+\lean{TimeScale.Symplectic.fromRows_conjTranspose_Mmat_mul,
+  TimeScale.Symplectic.deltaIntegral_sympIntegrand_of_isMSolution,
+  TimeScale.Symplectic.exists_cutoff_solution, TimeScale.Symplectic.exists_jump_principal,
+  TimeScale.Symplectic.IsPosDefSymp.eq_zero_of_eq_zero}
+\uses{def:7_41, thm:7_40}
+\leanok
+Let $z = (x; u)$ solve (7.2). Then $\int_s^e z^*(S^*\mathcal{M} + \mathcal{M}S + \mu S^*\mathcal{M}S)z
+\,\ddelta t = \operatorname{Re} u^* x \big|_s^e$. If $x(s) = 0$, then $z$ cut off at $s$ is admissible
+with $\mathcal{F} = -\operatorname{Re} u^*(a) x(a)$. If $t \in [a, b)$ is right-scattered and
+$\hat X(\sigma(t)) c = \mu(t) B(t) d$, then $x = \hat X c$ on $[a, t]$, $x = 0$ on $[\sigma(t), b]$,
+with $u(t) = \hat U(t) c - d$, is admissible with $\mathcal{F} = \operatorname{Re} d^* \hat X(t) c$.
+\end{lemma}
+\begin{proof}
+\leanok
+The first claim is the real part of Theorem 7.40 with $\mathcal{M}$. For the cutoffs, split
+$\int_a^b$ at the jump points; on $[t, \sigma(t))$ the integral is $\mu(t)$ times the integrand
+at $t$, which equals $-\operatorname{Re}(\hat U(t)c - d)^* \hat X(t) c$ because
+$x(t) + \mu(t) x^\Delta(t) = 0$.
+\end{proof}
+
+\begin{theorem}[Theorem 7.43, (i) $\Rightarrow$ (ii)]
+\label{thm:7_43_i_ii}
+\lean{TimeScale.Symplectic.isUnit_principalSol_of_isPosDefSymp,
+  TimeScale.Symplectic.ker_subset_principalSol_of_isPosDefSymp,
+  TimeScale.Symplectic.isHermitian_mul_pinv_mul_of_ker,
+  TimeScale.Symplectic.posSemidef_principalSol_of_isPosDefSymp,
+  TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp}
+\uses{lem:7_43_tests, def:7_39, lem:7_33, lem:7_27, def:7_36}
+\leanok
+Suppose (7.2) is dense normal on every $[a, s]$ with $s \in (a, b]$ dense, and $\mathcal{F}$ is
+positive definite on $[a, b]$. Then the principal solution $(\hat X; \hat U)$ at $a$ has
+$\hat X$ invertible at dense points of $(a, b]$, $\operatorname{Ker} \hat X^\sigma \subseteq
+\operatorname{Ker} \hat X$ and, at right-scattered points of $[a, b)$,
+$\hat X (\hat X^\sigma)^\dagger B \ge 0$. With $\hat X \hat X^\dagger B \ge 0$ at right-dense points
+as an extra hypothesis, (7.2) is disconjugate on $[a, b]$.
+\end{theorem}
+\begin{proof}
+\leanok
+If $\hat X(t) c = 0$, the cutoff of $(\hat X c; \hat U c)$ at $t$ has $\mathcal{F} = 0$, so
+$\hat X c = 0$ on $[a, t]$; at a dense $t$ dense normality gives $c = 0$. The same cutoff at
+$\sigma(t)$ gives the kernel condition. At a right-scattered $t$, Lemma 7.33 makes
+$\hat X^\sigma c = \mu B d$ solvable with $c = (\hat X^\sigma)^\dagger \mu B d$, and the jump pair has
+$\mathcal{F} = \mu \operatorname{Re} d^* \hat X (\hat X^\sigma)^\dagger B d$, which is positive unless
+$\hat X c = 0$. The matrix is Hermitian by (7.9)--(7.10) for a normalized partner.
+\end{proof}
+
 \chapter{Transformations and trigonometric systems (\S 7.3)}
 
 \begin{theorem}[Theorem 7.44]

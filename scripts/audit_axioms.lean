@@ -1556,6 +1556,16 @@ Every line must report only [propext, Classical.choice, Quot.sound].
 #print axioms TimeScale.Symplectic.sympPicone_rem_zero
 #print axioms TimeScale.Symplectic.isPosDefSymp_of_conjoinedBasis
 #print axioms TimeScale.Symplectic.isPosDefSymp_of_isRiccatiSolOn
+#print axioms TimeScale.Symplectic.fromRows_conjTranspose_Mmat_mul
+#print axioms TimeScale.Symplectic.deltaIntegral_sympIntegrand_of_isMSolution
+#print axioms TimeScale.Symplectic.exists_cutoff_solution
+#print axioms TimeScale.Symplectic.IsPosDefSymp.eq_zero_of_eq_zero
+#print axioms TimeScale.Symplectic.isUnit_principalSol_of_isPosDefSymp
+#print axioms TimeScale.Symplectic.ker_subset_principalSol_of_isPosDefSymp
+#print axioms TimeScale.Symplectic.isHermitian_mul_pinv_mul_of_ker
+#print axioms TimeScale.Symplectic.exists_jump_principal
+#print axioms TimeScale.Symplectic.posSemidef_principalSol_of_isPosDefSymp
+#print axioms TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp
 #print axioms TimeScale.Symplectic.IsTransformation
 #print axioms TimeScale.Symplectic.transformSys
 #print axioms TimeScale.Symplectic.IsTransformation.deriv_conjTranspose_mul

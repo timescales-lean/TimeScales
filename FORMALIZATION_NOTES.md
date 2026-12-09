@@ -1443,8 +1443,15 @@ Lean sources: `TimeScales/Symplectic/`. Throughout, `𝒥 = (0 I; -I 0)` is `Tim
       `X^Δ = (A + B Q) X` on the time scale `T ∩ [a, b]` (where `μ(b) = 0`), using an
       rd-continuous version of `A + B Q` there. For this, `TimeScale.exists_isRdContinuous_restrictIcc`
       in `TimeScales/DeltaIntegral.lean` is now public.
-    - **Not yet formalized:** (i) ⇒ (ii) ⇒ (iii), which use dense normality
-      (`TimeScale.Symplectic.IsDenseNormal`, Definition 7.42).
+    - **(i) ⇒ (ii)** (`TimeScale.Symplectic.isDisconjugate_of_isPosDefSymp`, in
+      `TimeScales/Symplectic/RoundaboutDisconj.lean`). Lean proves the three conditions of
+      Definition 7.39 for the principal solution at `a` with test pairs built from it:
+      invertibility at dense points (using dense normality,
+      `TimeScale.Symplectic.IsDenseNormal`, Definition 7.42), the kernel condition, and
+      `X̂ X̂†(σ) B ≥ 0` at right-scattered points. At right-dense points of `(a, b)` the condition
+      `X̂ X̂† B ≥ 0` is a **hypothesis** of the Lean theorem (`hLeg`): deriving it from `ℱ > 0`
+      needs a Legendre-type argument with localized test functions, which is not formalized.
+    - **Not yet formalized:** the right-dense condition above from `ℱ > 0`, and (ii) ⇒ (iii).
 
     **Other items not formalized in Chapter 7:** Exercise 7.22 (the higher order Sturm–Liouville
     difference equation as a Hamiltonian system; its matrices are garbled in our copy);
