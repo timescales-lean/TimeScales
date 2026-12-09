@@ -1329,7 +1329,8 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
 
     **Not formalized in §6.5:** Theorem 6.47 (disconjugacy of (6.12)). Its proof, like that of
     Theorem 6.40, goes through positive definiteness of the quadratic functional, and for systems
-    this needs Reid's roundabout theorem (Theorem 7.43), which is not formalized.
+    this needs the implication (i) ⇒ (ii) of Reid's roundabout theorem (Theorem 7.43), which is not
+    yet formalized (note 97).
 
 ### §6.6
 
@@ -1420,12 +1421,35 @@ Lean sources: `TimeScales/Symplectic/`. Throughout, `𝒥 = (0 I; -I 0)` is `Tim
     symplectic, and that it is trigonometric. The proof shows that the fundamental matrix
     `R⁻¹(Z Z̃)` commutes with `𝒥`, instead of using the unitary matrix `V = H⁻¹(X + iX̃)`.
 
-97. **Not formalized in Chapter 7.** Definitions 7.41–7.42 and the Reid Roundabout Theorem 7.43
-    (quoted in the book without proof; listed as an open roadmap node in the blueprint);
-    Exercise 7.22 (the higher order Sturm–Liouville difference equation as a Hamiltonian system;
-    its matrices are garbled in our copy); Exercise 7.30 (the Riccati equation (5.21) as a special
-    case of (7.11)); Exercise 7.31 (the formula in (7.12) was lost in our copy).
-    Example 7.19 is the case `n = 1` of Example 7.20
+97. **Reid's roundabout theorem (Definitions 7.41–7.42, Theorem 7.43).** The book quotes
+    Theorem 7.43 without proof and refers to Hilscher. Lean proves (iii) ⇔ (iv) ⇒ (i)
+    (`TimeScale.Symplectic.reid_iii_iff_iv`, `TimeScale.Symplectic.isPosDefSymp_of_conjoinedBasis`,
+    `TimeScale.Symplectic.isPosDefSymp_of_isRiccatiSolOn`, in `TimeScales/Symplectic/Roundabout.lean`
+    and `RoundaboutPicone.lean`), by Picone's identity as in the proof of Theorem 5.57. Choices:
+    - **Intervals.** The intervals in (iii) and (iv) are garbled in our copy. Lean reads (iii) as:
+      a conjoined basis `(X; U)` with `X` invertible on `[a, b]` and `X (X^σ)⁻¹ B ≥ 0` on `[a, b)`
+      (`TimeScale.Symplectic.HasNoFocalPointsIcc`). This implies "no focal points in `(a, b]`" in
+      the sense of Definition 7.39 (`TimeScale.Symplectic.HasNoFocalPointsIcc.hasNoFocalPoints`).
+      Lean reads (iv) as: `Q` Hermitian on `[a, b]`, continuous on `T ∩ [a, b]`, `I + μ (A + B Q)`
+      invertible and `(I + μ (A + B Q))⁻¹ B ≥ 0` on `[a, b)`
+      (`TimeScale.Symplectic.IsRiccatiSolOn`).
+    - **Derivative of `Q` at `a`.** `IsRiccatiSolOn` asks for the `Δ`-derivative of `Q` in `T` at
+      each `t ∈ [a, b)`. At a left-dense `a` this also involves `Q` to the left of `a`. The
+      `Q = U X⁻¹` built from (iii) has this property, so (iii) ⇔ (iv) holds as stated.
+    - **Admissible pairs.** `TimeScale.Symplectic.IsAdmissibleSymp` takes the derivative `x'` of
+      `x` as an argument and uses one common partition of `[a, b]` for `x ∈ C¹_prd` and
+      `u ∈ C_prd`. The book's `ℳ z ≢ 0` is "`x(t) ≠ 0` for some `t ∈ T ∩ [a, b]`".
+    - **Proof of (iv) ⇒ (iii).** `A + B Q` is regressive only on `[a, b)`, so Lean solves
+      `X^Δ = (A + B Q) X` on the time scale `T ∩ [a, b]` (where `μ(b) = 0`), using an
+      rd-continuous version of `A + B Q` there. For this, `TimeScale.exists_isRdContinuous_restrictIcc`
+      in `TimeScales/DeltaIntegral.lean` is now public.
+    - **Not yet formalized:** (i) ⇒ (ii) ⇒ (iii), which use dense normality
+      (`TimeScale.Symplectic.IsDenseNormal`, Definition 7.42).
+
+    **Other items not formalized in Chapter 7:** Exercise 7.22 (the higher order Sturm–Liouville
+    difference equation as a Hamiltonian system; its matrices are garbled in our copy);
+    Exercise 7.30 (the Riccati equation (5.21) as a special case of (7.11)); Exercise 7.31 (the
+    formula in (7.12) was lost in our copy). Example 7.19 is the case `n = 1` of Example 7.20
     (`TimeScale.Symplectic.isSymplecticSys_saSystem_unit`).
 
 ## Chapter 8: Extensions

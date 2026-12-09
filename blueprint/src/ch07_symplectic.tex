@@ -243,6 +243,87 @@ for solutions $z$ of (7.2) and constant $\mathcal{M}$.
 Fundamental theorem of calculus with the product rule.
 \end{proof}
 
+\begin{definition}[Definitions 7.41, 7.42]
+\label{def:7_41}
+\lean{TimeScale.Symplectic.symW, TimeScale.Symplectic.fromRows_conjTranspose_symW_mul,
+  TimeScale.Symplectic.IsAdmissibleSymp, TimeScale.Symplectic.sympIntegrand,
+  TimeScale.Symplectic.sympFunctional, TimeScale.Symplectic.IsPosDefSymp,
+  TimeScale.Symplectic.IsDenseNormal}
+\uses{thm:7_40}
+\leanok
+$z = (x; u)$ is admissible on $[a, b]$ if $x \in C^1_{\mathrm{prd}}$, $u \in C_{\mathrm{prd}}$ and
+$x^\Delta = Ax + Bu$ on $[a, b)$. The functional
+$\mathcal{F}(z) = \int_a^b z^*(S^*\mathcal{M} + \mathcal{M}S + \mu S^*\mathcal{M}S) z \,\ddelta t$
+is positive definite if $\mathcal{F}(z) > 0$ for every admissible $z$ with $x(a) = x(b) = 0$ and
+$x \not\equiv 0$. The system is dense normal on $[a, s]$ if the only solution with $x = 0$ on
+$[a, s)$ is $z = 0$. In block form the integrand is $u^* x^\Delta + (Cx + Du)^* x^\sigma$.
+\end{definition}
+
+\begin{definition}[Conditions (iii) and (iv) of Theorem 7.43]
+\label{def:7_43_conds}
+\lean{TimeScale.Symplectic.HasNoFocalPointsIcc, TimeScale.Symplectic.IsRiccatiSolOn,
+  TimeScale.Symplectic.HasNoFocalPointsIcc.hasNoFocalPoints}
+\uses{def:7_39, thm:7_32}
+\leanok
+(iii): $X$ is invertible on $[a, b]$ and $X (X^\sigma)^{-1} B \ge 0$ on $[a, b)$; this implies that
+$(X; U)$ has no focal points in $(a, b]$. (iv): $Q$ is a Hermitian solution of the Riccati
+equation (7.11) on $[a, b]$ with $I + \mu(A + BQ)$ invertible on $[a, b)$.
+\end{definition}
+
+\begin{lemma}[Picone's identity]
+\label{lem:7_picone}
+\lean{TimeScale.Symplectic.picone_F1, TimeScale.Symplectic.picone_F2,
+  TimeScale.Symplectic.picone_algebra, TimeScale.Symplectic.picone_pointwise}
+\uses{def:7_41, thm:7_13}
+\leanok
+Let $S$ be symplectic with respect to $\mu$, $Q$ Hermitian, $E = I + \mu(A + BQ)$ and
+$Q^\sigma E = Q + \mu(C + DQ)$. If $x^\Delta = Ax + Bu$, $w = u - Qx$ and $Bw = Ev$, then
+$z^*(S^*\mathcal{M} + \mathcal{M}S + \mu S^*\mathcal{M}S) z - (x^* Q x)^\Delta = w^* v$, where
+$Q^\Delta = C + DQ - Q^\sigma(A + BQ)$.
+\end{lemma}
+\begin{proof}
+\leanok
+Expand both sides; the difference is a combination of the block identities for symplecticity
+(Theorem 7.13) and $Q^* = Q$.
+\end{proof}
+
+\begin{theorem}[Theorem 7.43, (iii) $\Leftrightarrow$ (iv)]
+\label{thm:7_43_iii_iv}
+\lean{TimeScale.Symplectic.isRiccatiSolOn_of_conjoinedBasis,
+  TimeScale.Symplectic.exists_conjoinedBasis_of_isRiccatiSolOn, TimeScale.Symplectic.reid_iii_iff_iv,
+  TimeScale.Symplectic.inv_mul_eq_of_hasMDerivAt, TimeScale.Symplectic.HasMDerivAt.restrictIcc}
+\uses{def:7_43_conds, thm:7_32}
+\leanok
+There is a conjoined basis $(X; U)$ with $X$ invertible on $[a, b]$ and
+$X (X^\sigma)^{-1} B \ge 0$ on $[a, b)$ iff (7.11) has a Hermitian solution $Q$ on $[a, b]$ with
+$(I + \mu(A + BQ))^{-1} B \ge 0$ on $[a, b)$.
+\end{theorem}
+\begin{proof}
+\leanok
+($\Rightarrow$) $Q = UX^{-1}$, as in Theorem 7.32, with $I + \mu(A + BQ) = X^\sigma X^{-1}$.
+($\Leftarrow$) Solve $\tilde X^\Delta = (A + BQ)\tilde X$, $\tilde X(a) = I$ on the time scale
+$\mathbb{T} \cap [a, b]$, where $A + BQ$ is regressive. Let $(X; U)$ be the solution of (7.2) with
+$X(a) = I$, $U(a) = Q(a)$. Both $(X; U)$ and $(\tilde X; Q\tilde X)$ solve (7.2) on $[a, b)$, so
+$e_S(\cdot, a)^{-1}$ times either is constant there and they agree on $[a, b]$.
+\end{proof}
+
+\begin{theorem}[Theorem 7.43, (iii) $\Rightarrow$ (i) and (iv) $\Rightarrow$ (i)]
+\label{thm:7_43_i}
+\lean{TimeScale.Symplectic.sympPicone_piece, TimeScale.Symplectic.sympPicone_integral,
+  TimeScale.Symplectic.sympPicone_rem_zero, TimeScale.Symplectic.isPosDefSymp_of_conjoinedBasis,
+  TimeScale.Symplectic.isPosDefSymp_of_isRiccatiSolOn}
+\uses{lem:7_picone, thm:7_43_iii_iv, def:7_41}
+\leanok
+If (iii) or (iv) holds, then $\mathcal{F}$ is positive definite on $[a, b]$.
+\end{theorem}
+\begin{proof}
+\leanok
+Integrate Picone's identity with $Q = UX^{-1}$ over the smooth pieces of an admissible $z$:
+$\mathcal{F}(z) = \int_a^b w^* X (X^\sigma)^{-1} B w \,\ddelta t \ge 0$ when $x(a) = x(b) = 0$. If
+$\mathcal{F}(z) = 0$, then $Bw = 0$, so $x^\Delta = (A + BQ)x$ and $X^{-1}x$ is constant, hence
+$x \equiv 0$.
+\end{proof}
+
 \chapter{Transformations and trigonometric systems (\S 7.3)}
 
 \begin{theorem}[Theorem 7.44]

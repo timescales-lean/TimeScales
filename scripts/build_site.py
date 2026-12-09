@@ -159,7 +159,7 @@ BP_MODULES = [
     (
         "TimeScales/Symplectic/Basic.lean",
         "§7.1–7.3",
-        "Symplectic and Hamiltonian systems, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points, transformations and trigonometric systems",
+        "Symplectic and Hamiltonian systems, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points, Reid roundabout theorem (Picone identity; (iii) ⇔ (iv) ⇒ (i)), transformations and trigonometric systems",
         "ch07_symplectic",
     ),
     (

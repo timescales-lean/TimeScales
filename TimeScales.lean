@@ -111,6 +111,8 @@ public import TimeScales.Symplectic.MoorePenrose
 public import TimeScales.Symplectic.Systems
 public import TimeScales.Symplectic.ConjoinedBases
 public import TimeScales.Symplectic.FocalPoints
+public import TimeScales.Symplectic.Roundabout
+public import TimeScales.Symplectic.RoundaboutPicone
 public import TimeScales.Symplectic.Transformation
 public import TimeScales.Symplectic.ReductionOfOrder
 public import TimeScales.Symplectic.Trigonometric

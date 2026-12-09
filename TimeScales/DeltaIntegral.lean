@@ -747,7 +747,7 @@ omit [NormedSpace ℝ E] [SecondCountableTopology E] [MeasurableSpace E] [BorelS
 /-- A function that is pointwise rd-continuous on `T ∩ [a, b)` with a left limit at `b` (when `b`
 is left-dense) agrees on `T ∩ [a, b)` with a function that is globally rd-continuous on the
 restricted time scale `T ∩ [a, b]`. -/
-private theorem exists_isRdContinuous_restrictIcc (T : TimeScale) {f : ℝ → E} {a b : ℝ}
+theorem exists_isRdContinuous_restrictIcc (T : TimeScale) {f : ℝ → E} {a b : ℝ}
     (ha : a ∈ T) (hb : b ∈ T) (hab : a ≤ b)
     (hf : ∀ t ∈ (T : Set ℝ) ∩ Ico a b, T.IsRdContinuousAt f t)
     (hf_left : T.IsLeftDense b → ∃ l, Tendsto f (𝓝[(T : Set ℝ) ∩ Iio b] b) (𝓝 l)) :

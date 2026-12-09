@@ -15,11 +15,12 @@ and nabla derivatives of Chapter~8, with its calculus and integral.
 
 \section{Remaining targets in Chapter 7}
 
-\begin{theorem}[Definitions 7.41--7.42, Theorem 7.43 (Reid Roundabout Theorem)]
+\begin{theorem}[Theorem 7.43 (Reid Roundabout Theorem), remaining implications]
 \label{thm:7_43}
-\uses{def:7_39, thm:7_40, thm:7_32}
-For a symplectic system (7.2), the following are equivalent: (7.2) is disconjugate on $[a, b]$;
-the quadratic functional $\mathcal{F}$ is positive definite; the Riccati equation has a Hermitian
-solution $Q$ on $[a, b]$ with $I + \mu(A + BQ)$ invertible and
-$(I + \mu(A + BQ))^{-1} \mu B \ge 0$. The book quotes this result without proof.
+\uses{def:7_39, def:7_41, thm:7_43_iii_iv, thm:7_43_i}
+Suppose (7.2) is dense normal on every $[a, s]$ with $s \le b$ dense. If the quadratic functional
+$\mathcal{F}$ is positive definite, then (7.2) is disconjugate on $[a, b]$, and then there is a
+conjoined basis $(X; U)$ with $X$ invertible on $[a, b]$ and $X (X^\sigma)^{-1} B \ge 0$ on
+$[a, b)$. The book quotes Theorem 7.43 without proof; the implications (iii) $\Leftrightarrow$
+(iv) $\Rightarrow$ (i) are formalized in Chapter 7.
 \end{theorem}

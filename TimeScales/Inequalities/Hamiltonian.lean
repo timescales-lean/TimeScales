@@ -70,9 +70,9 @@ invertibility assumptions on `F(b, c)` and `F(c, a)` are kept as stated
 (`hamF T A B c c b` and `hamF T A B a a c`); the proof moves `F(c, a)` to base point `c` with
 `TimeScale.Inequalities.HamHyp.isUnit_hamF_iff`.
 
-Theorem 6.47 (disconjugacy) is not formalized: its proof goes through the equivalence of positive
-definiteness of the functional with disconjugacy (Reid's roundabout theorem 7.43), which the
-library does not have.
+Theorem 6.47 (disconjugacy) is not formalized: its proof goes from positive definiteness of the
+functional to disconjugacy, the implication (i) ⇒ (ii) of Reid's roundabout theorem 7.43, which
+the library does not have yet.
 -/
 
 @[expose] public section
