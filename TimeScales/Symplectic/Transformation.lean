@@ -172,7 +172,8 @@ theorem IsConjoinedBasis.transform {R R' : ℝ → Matrix (n ⊕ n) (n ⊕ n) �
 /-! ### Transformations of the form (7.17) and Theorem 7.47 -/
 
 /-- A `C¹_rd` function that vanishes on `T` has zero delta derivative. -/
-theorem hasMDerivAt_eq_zero_of_forall_mem {m p : Type*} [Fintype m] [Fintype p] {F : ℝ → Matrix m p 𝕂}
+theorem hasMDerivAt_eq_zero_of_forall_mem {m p : Type*} [Fintype m] [Fintype p]
+    {F : ℝ → Matrix m p 𝕂}
     {F' : Matrix m p 𝕂} {t : ℝ} (h : HasMDerivAt T F F' t) (ht : t ∈ T.kappa)
     (hF : ∀ s ∈ T, F s = 0) : F' = 0 := by
   refine h.unique ((hasMDerivAt_const 0).congr_of_eventuallyEq ?_ ?_) ht
@@ -195,7 +196,8 @@ theorem IsTransformation.deriv_toBlocks₁₂ {R R' : ℝ → Matrix (n ⊕ n) (
   have h := (((hR.deriv t ht).const_mul (fromCols (1 : Matrix n n 𝕂) 0) htT).mul_const
     (fromRows (0 : Matrix n n 𝕂) 1) htT)
   rw [toBlocks₁₂_eq_mul]
-  exact hasMDerivAt_eq_zero_of_forall_mem h ht fun s hs ↦ by rw [← toBlocks₁₂_eq_mul]; exact hR₁₂ s hs
+  exact hasMDerivAt_eq_zero_of_forall_mem h ht fun s hs ↦ by
+    rw [← toBlocks₁₂_eq_mul]; exact hR₁₂ s hs
 
 omit [Fintype n] [DecidableEq n] in
 theorem fromBlocks_sub_fromBlocks {A B C D A' B' C' D' : Matrix n n 𝕂} :

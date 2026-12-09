@@ -515,7 +515,8 @@ theorem IsHamiltonianWrt.isSymplecticWrt {μ : ℝ} {H : Matrix (n ⊕ n) (n ⊕
   have hCh : Cᴴ = C := hC
   refine ⟨?_, ?_, ?_⟩
   · -- `(I + μ D̃)* B̃ = B + μ² B Λ* C Λ B` is Hermitian
-    have key : (Λ * B)ᴴ * (1 + μ • (μ • (C * Λ * B) - Aᴴ)) = B + (μ * μ) • (B * Λᴴ * C * Λ * B) := by
+    have key : (Λ * B)ᴴ * (1 + μ • (μ • (C * Λ * B) - Aᴴ)) =
+        B + (μ * μ) • (B * Λᴴ * C * Λ * B) := by
       have e : Λᴴ * (1 - μ • Aᴴ) = 1 := by
         have := congrArg conjTranspose h1
         simpa [conjTranspose_mul, conjTranspose_sub, conjTranspose_smul] using this
@@ -574,7 +575,8 @@ theorem IsSymplecticWrt.isHamiltonianWrt {μ : ℝ} {S : Matrix (n ⊕ n) (n ⊕
   generalize (Mmat n 𝕂)ᴴ * Mmat n 𝕂 = N at hu e2 ⊢
   generalize hG : 1 + μ • (N * S) = G at hu ⊢
   have hGd := (Matrix.isUnit_iff_isUnit_det _).mp hu
-  have e1 : S * G⁻¹ * G = S := by rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hGd, Matrix.mul_one]
+  have e1 : S * G⁻¹ * G = S := by
+    rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hGd, Matrix.mul_one]
   have hHN : (1 - μ • (S * G⁻¹ * N)) * S = S * G⁻¹ := by
     have h' : S * G⁻¹ = S * G⁻¹ * G - μ • (S * G⁻¹ * N * S) := by
       rw [← hG]

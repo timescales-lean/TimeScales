@@ -1102,3 +1102,80 @@ Throughout, `sup T = ∞` is the hypothesis `hT : ∀ t, ∃ s ∈ T, t < s`, as
     sorted `Matrix.IsHermitian.eigenvalues₀`. It agrees with `λ_max` and `λ_min` at the ends
     (`TimeScale.Systems.lamK_zero`, `TimeScale.Systems.lamK_last`). The proofs replace Courant–Fischer with one dimension
     count: fewer than `n` linear conditions on `v ∈ 𝕂ⁿ` have a nonzero solution.
+
+## Chapter 7: Linear symplectic dynamic systems
+
+Lean sources: `TimeScales/Symplectic/`. Throughout, `𝒥 = (0 I; -I 0)` is `TimeScale.Symplectic.Jmat`
+(Mathlib's `Matrix.J` has a different sign convention) and `ℳ = (0 0; I 0)` is
+`TimeScale.Symplectic.Mmat`.
+
+86. **Rebuilt formulas.** Our text extract lost several displayed formulas of Chapter 7. They were
+    rebuilt from the surrounding text and proofs: `ℳ = (0 0; I 0)` from Remark 7.16
+    (`TimeScale.Symplectic.Mmat`); the Riccati equation (7.11), used in the form
+    `Q^Δ = C + DQ - Q^σ(A + BQ)` with `A + BQ` regressive, as in (7.12)–(7.13)
+    (`TimeScale.Symplectic.IsRiccatiSol`); the matrices in Remark 7.49.
+
+87. **Condition (7.1) on `T^κ`.** Definition 7.7 asks `S^*𝒥 + 𝒥S + μS^*𝒥S = 0` on `T`. Lean asks it on
+    `T^κ` (`TimeScale.Symplectic.IsSymplecticSys`), which is where solutions see `S` and where
+    the transformed coefficient of Theorem 7.44 is determined (the derivative `R^Δ` only exists
+    on `T^κ`).
+
+88. **Moore–Penrose inverse.** The book quotes existence and uniqueness of `M†` (Definition 7.36)
+    from the literature. Lean proves both (`TimeScale.Symplectic.exists_isMoorePenroseInv` via
+    the spectral theorem for `M^*M`, `TimeScale.Symplectic.IsMoorePenroseInv.unique`).
+
+89. **Definition 7.39.** The interval in the kernel and positivity conditions was lost in our
+    copy. We read it as the points `t ∈ T` with `a < t < b`, while invertibility of `X` is asked at
+    the dense points of `(a, b]` (`TimeScale.Symplectic.HasNoFocalPoints`). Theorem 7.47 is proved
+    pointwise, so it holds for any such reading.
+
+90. **Theorem 7.32** is stated for the whole time scale (`I = T`):
+    `TimeScale.Symplectic.isRiccatiSol_of_conjoinedBasis`,
+    `TimeScale.Symplectic.exists_conjoinedBasis_of_isRiccatiSol`.
+
+91. **Erratum: Theorem 7.47.** The proof claims "if `μ(t) = 0`, then `t` is dense, so `X(t)` is
+    invertible". A point with `μ(t) = 0` is right-dense but may be left-scattered, and then
+    Definition 7.39 does not make `X(t)` invertible. The conclusion can fail there.
+    Counterexample: `T = {0} ∪ [1, 2]`, `n = 2`, `S(0) = 0`, `S(t) = (0 I; 0 0)` on `[1, 2]`
+    (so `B = I`), and the conjoined basis with `U = diag(0, 1)`, `X(t) = diag(1, t - 1)` on
+    `[1, 2]` and `X(0) = X(1)`. It has no focal points in `(0, 2]`, but at the right-dense,
+    left-scattered point `t = 1` the matrix `X(1) = diag(1, 0)` is singular. Transform with the constant
+    symplectic `R = (H 0; 0 H^{*-1})`, `H⁻¹ = G = (1 0; 1 1)`. Then at `t = 1`,
+    `X̃ = GX = (1 0; 1 0)`, `B̃ = G B G^* = (1 1; 1 2)`, and `X̃ X̃† B̃ = (1 3/2; 1 3/2)`, which is not
+    Hermitian, so not positive semidefinite. Lean adds the hypothesis that `X(t)` be invertible at
+    the right-dense points `t ∈ (a, b)` (`TimeScale.Symplectic.HasNoFocalPoints.transform`,
+    `TimeScale.Symplectic.IsConjoinedBasis.transform_hasNoFocalPoints`). The pointwise core is
+    `TimeScale.Symplectic.posSemidef_transform`.
+
+92. **Corollary 7.46.** The printed first formula reads `Ã = (H^σ)⁻¹(AH - BK - H^Δ)`; from (7.16)
+    with `M = 0`, `N = H^{*-1}` it is `Ã = (H^σ)⁻¹(AH + BK - H^Δ)`. Lean formalizes the parts used
+    later: `B̃ = (H^σ)⁻¹ B H^{*-1}` (`TimeScale.Symplectic.transformSys_toBlocks₁₂`) and `x̃ = H⁻¹x`
+    (`TimeScale.Symplectic.transform_toRows₁`). Remark 7.45 (general block formulas (7.16)) is not
+    formalized separately.
+
+93. **Transformation matrices.** `TimeScale.Symplectic.IsTransformation` records that `R` is
+    symplectic on `T`, has delta derivative `R'` on `T^κ`, and that `R` and `R'` are rd-continuous.
+    Rd-continuity of `R` follows from differentiability but is kept as a field.
+
+94. **Theorem 7.48** (`TimeScale.Symplectic.reductionOfOrder`) assumes `X` invertible on all of `T`
+    (the book says on `[a, b]`; restrict the time scale for that version). The proof checks (7.19)
+    directly instead of going through Corollary 7.46. Remark 7.49 is not formalized.
+
+95. **Lemma 7.51.** The equivalence of (7.23) with `M^* + M + μM^*M = 0` for `M = P + iQ` separates
+    real and imaginary parts, so it needs `P` and `Q` real; Lean states it for real matrices
+    (`TimeScale.Symplectic.trig_eq_zero_iff_complex`).
+
+96. **Theorem 7.52** (`TimeScale.Symplectic.isTrigonometric_transform`). The book takes "any matrix
+    `H` with `HH^* = XX^* + X̃X̃^*`" without discussing its existence or smoothness. Lean takes such an
+    `H`, invertible on `T`, as a hypothesis, together with the differentiability of the resulting
+    `R = (H 0; K H^{*-1})`. It proves that `R` is symplectic, that the transformed system is
+    symplectic, and that it is trigonometric. The proof shows that the fundamental matrix
+    `R⁻¹(Z Z̃)` commutes with `𝒥`, instead of using the unitary matrix `V = H⁻¹(X + iX̃)`.
+
+97. **Not formalized in Chapter 7.** Definitions 7.41–7.42 and the Reid Roundabout Theorem 7.43
+    (quoted in the book without proof; listed as an open roadmap node in the blueprint);
+    Exercise 7.22 (the higher order Sturm–Liouville difference equation as a Hamiltonian system;
+    its matrices are garbled in our copy); Exercise 7.30 (the Riccati equation (5.21) as a special
+    case of (7.11)); Exercise 7.31 (the formula in (7.12) was lost in our copy).
+    Example 7.19 is the case `n = 1` of Example 7.20
+    (`TimeScale.Symplectic.isSymplecticSys_saSystem_unit`).

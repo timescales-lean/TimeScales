@@ -2,7 +2,7 @@
 
 A canonical, versioned Lean 4 / Mathlib formalization of Martin Bohner and Allan Peterson's
 *Dynamic Equations on Time Scales: An Introduction with Applications* (Birkhäuser, 2001),
-covering **Chapters 1–5** (plus Gronwall's inequality) with zero `sorry`s and standard axioms
+covering **Chapters 1–5 and 7** (plus Gronwall's inequality) with zero `sorry`s and standard axioms
 only — paired with the **Archive of Formalized Time Scales (AFTS)** community portal.
 
 - **Web Portal:** `https://timescales.org/`
@@ -13,7 +13,7 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 ## Two-Tier Ecosystem
 
 1. **Tier 1 — Core Foundation (`TimeScales`, this repository):** Clean, versioned Lake package for
-   Bohner & Peterson Chapters 1–5, plus the AFTS registry (`papers.yml`), automated verification CI
+   Bohner & Peterson Chapters 1–5 and 7, plus the AFTS registry (`papers.yml`), automated verification CI
    gate, opt-in community project scraper (`timescales-lean`), starter template (`template/`),
    browser sandboxes (`examples/live/`), and static portal (`site/`).
 2. **Tier 2 — Individual Formalized Papers:** Independent, author-owned repositories importing
@@ -40,12 +40,14 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 | `TimeScales/Laplace/` | §3.10 | Laplace transforms and convolution |
 | `TimeScales/SelfAdjoint/` | §4.1–4.5 | Self-adjoint equations, oscillation, boundary value problems and Sturm–Liouville eigenvalues |
 | `TimeScales/Systems/` | §5.1–5.5 | Linear systems, matrix exponentials, self-adjoint systems, asymptotics, and higher-order equations |
+| `TimeScales/Symplectic/` | §7.1–7.3 | Symplectic and Hamiltonian matrices and systems, Wronskian identity, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points, transformations, reduction of order, and trigonometric systems |
 
 The Chapter 3–5 formalizations and blueprint prose were contributed by John M. Davis
 ([@texasautiger](https://github.com/texasautiger)), adapted from
 [`BP-Ch3-lean` at `33c943b`](https://github.com/texasautiger/BP-Ch3-lean/tree/33c943bf023aa3bede5d2c5c8134974e73c929a9)
 and [`BP-Ch4-lean` at `5e074cf`](https://github.com/texasautiger/BP-Ch4-lean/tree/5e074cfd10bfbafde3b8eb17cd8ce1e930919dcd),
 and [`BP-Ch5-lean` at `1a6c147`](https://github.com/texasautiger/BP-Ch5-lean/tree/1a6c147b9a9e48828603bbdd232b1a80e0f40235).
+Chapter 7 (`TimeScales/Symplectic/`) was formalized directly in this repository.
 See [formalization notes](FORMALIZATION_NOTES.md) for corrections, assumptions, and omissions;
 for example, Chapter 3's Theorem 3.4 establishes uniqueness, while its existence result is deferred.
 

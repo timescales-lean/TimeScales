@@ -1,0 +1,355 @@
+% Blueprint for: M. Bohner, A. Peterson, "Dynamic Equations on Time Scales: An Introduction
+% with Applications", Birkhauser 2001, Chapter 7 (Linear Symplectic Dynamic Systems).
+% Lean sources: TimeScales/Symplectic/.
+
+\chapter{Symplectic systems (\S 7.1)}
+
+Throughout, $\T$ is a time scale, matrices have entries in $\mathbb{K} = \R$ or $\C$, and
+$A^*$ is the conjugate transpose. We write
+$\mathcal{J} = \begin{pmatrix} 0 & I \\ -I & 0 \end{pmatrix}$ and
+$\mathcal{M} = \begin{pmatrix} 0 & 0 \\ I & 0 \end{pmatrix}$ for $2n \times 2n$ block matrices.
+
+\begin{definition}[Definition 7.1]
+\label{def:7_1}
+\lean{TimeScale.Symplectic.Jmat, TimeScale.Symplectic.Mmat, TimeScale.Symplectic.IsSymplectic,
+  TimeScale.Symplectic.IsHamiltonian}
+\leanok
+A $2n \times 2n$ matrix $A$ is symplectic if $A^* \mathcal{J} A = \mathcal{J}$ and
+Hamiltonian if $A^* \mathcal{J} + \mathcal{J} A = 0$.
+\end{definition}
+
+\begin{lemma}[Lemma 7.3, Exercise 7.2, Exercise 7.4]
+\label{lem:7_3}
+\lean{TimeScale.Symplectic.isSymplectic_fromBlocks_iff, TimeScale.Symplectic.isHamiltonian_fromBlocks_iff,
+  TimeScale.Symplectic.isSymplectic_fin_two_iff, TimeScale.Symplectic.exercise_7_4}
+\uses{def:7_1}
+\leanok
+$\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ is symplectic iff $A^*C$ and $B^*D$ are
+Hermitian and $A^*D - C^*B = I$; it is Hamiltonian iff $B$ and $C$ are Hermitian and
+$D = -A^*$.
+\end{lemma}
+\begin{proof}
+\leanok
+Multiply out the blocks of $A^* \mathcal{J} A$.
+\end{proof}
+
+\begin{lemma}[Lemma 7.5, Remark 7.6]
+\label{lem:7_5}
+\lean{TimeScale.Symplectic.isSymplectic_fromBlocks_iff_inv, TimeScale.Symplectic.IsSymplectic.fromBlocks_inv,
+  TimeScale.Symplectic.IsSymplectic.inv_eq, TimeScale.Symplectic.IsSymplectic.isUnit,
+  TimeScale.Symplectic.IsSymplectic.mul, TimeScale.Symplectic.IsSymplectic.inv,
+  TimeScale.Symplectic.IsSymplectic.conjTranspose, TimeScale.Symplectic.isSymplectic_fromBlocks_iff'}
+\uses{lem:7_3}
+\leanok
+A symplectic matrix is invertible with
+$\begin{pmatrix} A & B \\ C & D \end{pmatrix}^{-1} = \begin{pmatrix} D^* & -B^* \\ -C^* & A^* \end{pmatrix}$;
+symplectic matrices form a group closed under $A \mapsto A^*$.
+\end{lemma}
+\begin{proof}
+\leanok
+$A^{-1} = -\mathcal{J} A^* \mathcal{J}$ by $\mathcal{J}^2 = -I$.
+\end{proof}
+
+\begin{definition}[Definition 7.7, (7.1)]
+\label{def:7_7}
+\lean{TimeScale.Symplectic.IsSymplecticWrt, TimeScale.Symplectic.IsSymplecticSys}
+\uses{def:7_1, def:5_5}
+\leanok
+$S$ is symplectic with respect to $\T$ if
+$S^*\mathcal{J} + \mathcal{J}S + \mu S^* \mathcal{J} S = 0$ on $\Tk$; the symplectic system
+is $z^\ddelta = S(t) z$ (7.2) with $S \in \Crd$.
+\end{definition}
+
+\begin{lemma}[Lemma 7.9, Example 7.8, Exercise 7.10]
+\label{lem:7_9}
+\lean{TimeScale.Symplectic.IsSymplecticWrt.isSymplectic_one_add, TimeScale.Symplectic.isSymplecticWrt_iff_of_ne_zero,
+  TimeScale.Symplectic.isSymplecticWrt_zero_iff, TimeScale.Symplectic.isSymplecticWrt_one_iff,
+  TimeScale.Symplectic.exercise_7_10, TimeScale.Symplectic.IsSymplecticSys.isSymplectic_one_add}
+\uses{def:7_7}
+\leanok
+If $S$ is symplectic with respect to $\T$, then $I + \mu S$ is symplectic.
+\end{lemma}
+\begin{proof}
+\leanok
+$(I + \mu S)^* \mathcal{J} (I + \mu S) = \mathcal{J} + \mu (S^*\mathcal{J} + \mathcal{J}S + \mu S^*\mathcal{J}S)$.
+\end{proof}
+
+\begin{theorem}[Theorem 7.11, Corollary 7.12, Exercise 7.14]
+\label{thm:7_11}
+\lean{TimeScale.Symplectic.IsSymplecticWrt.isUnit_one_add, TimeScale.Symplectic.IsSymplecticSys.isMRegressive,
+  TimeScale.Symplectic.IsSymplecticSys.existsUnique_vSolution, TimeScale.Symplectic.IsSymplecticSys.existsUnique_mSolution,
+  TimeScale.Symplectic.sigma_eq_of_isMSolution}
+\uses{lem:7_9, lem:7_5, thm:5_8}
+\leanok
+A symplectic system is regressive, so its initial value problems are uniquely solvable.
+\end{theorem}
+\begin{proof}
+\leanok
+$I + \mu S$ is symplectic, hence invertible; apply Theorem 5.8.
+\end{proof}
+
+\begin{theorem}[Theorem 7.13]
+\label{thm:7_13}
+\lean{TimeScale.Symplectic.isSymplecticWrt_fromBlocks_iff, TimeScale.Symplectic.isSymplecticSys_fromBlocks_iff}
+\uses{def:7_7}
+\leanok
+$S = \begin{pmatrix} A & B \\ C & D \end{pmatrix}$ is symplectic with respect to $\T$ iff
+$B^*(I + \mu D)$ and $C^*(I + \mu A)$ are Hermitian and $(I + \mu A)^* D = \mu C^* B - A^*$ (7.3).
+\end{theorem}
+\begin{proof}
+\leanok
+Multiply out the blocks.
+\end{proof}
+
+\begin{definition}[Definition 7.15, (7.4)--(7.5), Remark 7.16]
+\label{def:7_15}
+\lean{TimeScale.Symplectic.IsHamiltonianWrt, TimeScale.Symplectic.IsHamiltonianSys,
+  TimeScale.Symplectic.IsHamSolution, TimeScale.Symplectic.isHamiltonianWrt_fromBlocks_iff,
+  TimeScale.Symplectic.toSymplectic, TimeScale.Symplectic.toHamiltonian}
+\uses{def:7_1}
+\leanok
+$H$ is Hamiltonian with respect to $\T$ if $H$ is Hamiltonian and $I - \mu H \mathcal{M}^*\mathcal{M}$
+is invertible; the Hamiltonian system is
+$z^\ddelta = H(t)(\mathcal{M}^*\mathcal{M} z^\sigma + \mathcal{M}\mathcal{M}^* z)$.
+\end{definition}
+
+\begin{theorem}[Theorem 7.17, Exercise 7.18, Example 7.21]
+\label{thm:7_17}
+\lean{TimeScale.Symplectic.IsHamiltonianWrt.isSymplecticWrt, TimeScale.Symplectic.hamiltonian_eq_iff,
+  TimeScale.Symplectic.IsSymplecticWrt.isHamiltonianWrt, TimeScale.Symplectic.IsHamiltonianSys.isSymplecticSys,
+  TimeScale.Symplectic.isHamSolution_iff, TimeScale.Symplectic.IsSymplecticSys.isHamiltonianSys,
+  TimeScale.Symplectic.hamiltonianToSymplectic_fromBlocks}
+\uses{def:7_15, def:7_7}
+\leanok
+Hamiltonian systems are exactly the symplectic systems, via
+$S = (I - \mu H \mathcal{M}^*\mathcal{M})^{-1} H$ and
+$H = S (I + \mu \mathcal{M}^*\mathcal{M} S)^{-1}$.
+\end{theorem}
+\begin{proof}
+\leanok
+Solve the Hamiltonian system for $z^\ddelta$ using $z^\sigma = z + \mu z^\ddelta$, and verify
+(7.1) by block algebra.
+\end{proof}
+
+\begin{example}[Examples 7.19 and 7.20]
+\label{ex:7_19}
+\lean{TimeScale.Symplectic.isHamiltonianWrt_selfAdjoint, TimeScale.Symplectic.toSymplectic_selfAdjoint,
+  TimeScale.Symplectic.isSymplecticSys_saSystem, TimeScale.Symplectic.isSymplecticSys_saSystem_unit}
+\uses{thm:7_17, thm:5_18}
+\leanok
+The self-adjoint system (5.18) of Chapter 5 is a symplectic system.
+\end{example}
+
+\chapter{Conjoined bases and focal points (\S 7.2)}
+
+\begin{theorem}[Theorem 7.23, Wronskian identity]
+\label{thm:7_23}
+\lean{TimeScale.Symplectic.hasMDerivAt_conjTranspose_mul_mul, TimeScale.Symplectic.wronskian_eq}
+\uses{def:7_7}
+\leanok
+For solutions $Z_1$, $Z_2$ of (7.2), $Z_1^* \mathcal{J} Z_2$ is constant.
+\end{theorem}
+\begin{proof}
+\leanok
+$(Z_1^* \mathcal{J} Z_2)^\ddelta = Z_1^*(S^*\mathcal{J} + \mathcal{J}S + \mu S^*\mathcal{J}S) Z_2 = 0$.
+\end{proof}
+
+\begin{definition}[Definition 7.25, Remark 7.26]
+\label{def:7_25}
+\lean{TimeScale.Symplectic.IsConjoinedSolution, TimeScale.Symplectic.IsConjoinedBasis,
+  TimeScale.Symplectic.IsNormalized, TimeScale.Symplectic.isConjoined_fromRows_iff,
+  TimeScale.Symplectic.normalized_fromRows_iff, TimeScale.Symplectic.rank_eq_card_iff}
+\uses{thm:7_23}
+\leanok
+A conjoined basis is a $2n \times n$ solution $Z$ with $Z^*\mathcal{J}Z = 0$ and rank $n$;
+two conjoined bases are normalized if $Z^*\mathcal{J}\tilde Z = I$.
+\end{definition}
+
+\begin{lemma}[Lemma 7.27, Remark 7.28, Lemma 7.29]
+\label{lem:7_27}
+\lean{TimeScale.Symplectic.isSymplectic_fromCols_iff, TimeScale.Symplectic.isNormalized_iff_isSymplectic,
+  TimeScale.Symplectic.formulas_7_9, TimeScale.Symplectic.formulas_7_10,
+  TimeScale.Symplectic.IsConjoinedBasis.exists_isNormalized}
+\uses{def:7_25, lem:7_5}
+\leanok
+$Z$, $\tilde Z$ are normalized iff $(Z\ \tilde Z)$ is symplectic; every conjoined basis has a
+normalized partner.
+\end{lemma}
+\begin{proof}
+\leanok
+Block computation; for Lemma 7.29 take the solution with initial value
+$-\mathcal{J} Z(t_0) (Z^* Z)^{-1}(t_0)$ and use the Wronskian identity.
+\end{proof}
+
+\begin{theorem}[Theorem 7.32, Riccati equation]
+\label{thm:7_32}
+\lean{TimeScale.Symplectic.IsRiccatiSol, TimeScale.Symplectic.isRiccatiSol_of_conjoinedBasis,
+  TimeScale.Symplectic.exists_conjoinedBasis_of_isRiccatiSol}
+\uses{def:7_25, thm:7_13}
+\leanok
+If $(X; U)$ is a conjoined basis with $X$ invertible, then $Q = UX^{-1}$ is a Hermitian solution of
+$Q^\ddelta = C + DQ - Q^\sigma(A + BQ)$ with $A + BQ$ regressive; conversely every such $Q$
+arises this way.
+\end{theorem}
+\begin{proof}
+\leanok
+Quotient rule; conversely $X = e_{A+BQ}(\cdot, t_0)$, $U = QX$.
+\end{proof}
+
+\begin{definition}[Definition 7.36, Lemma 7.37, Exercise 7.38]
+\label{def:7_36}
+\lean{TimeScale.Symplectic.IsMoorePenroseInv, TimeScale.Symplectic.IsMoorePenroseInv.unique,
+  TimeScale.Symplectic.exists_isMoorePenroseInv, TimeScale.Symplectic.pinv,
+  TimeScale.Symplectic.ker_subset_iff_eq_mul_pinv_mul, TimeScale.Symplectic.eq_mul_pinv_mul_iff}
+\leanok
+The Moore--Penrose inverse $M^\dagger$ exists and is unique; $\ker V \subseteq \ker W$ iff
+$W = W V^\dagger V$.
+\end{definition}
+
+\begin{lemma}[Lemma 7.33]
+\label{lem:7_33}
+\lean{TimeScale.Symplectic.ker_conjTranspose_sigma_subset}
+\uses{lem:7_27}
+\leanok
+If $(X; U)$ is a conjoined basis and $\ker X^\sigma \subseteq \ker X$, then
+$\ker (X^\sigma)^* \subseteq \ker \mu B^*$.
+\end{lemma}
+\begin{proof}
+\leanok
+Use (7.9) for a normalized partner and (7.10).
+\end{proof}
+
+\begin{definition}[Definitions 7.34, 7.39, Remark 7.35]
+\label{def:7_39}
+\lean{TimeScale.Symplectic.principalSol, TimeScale.Symplectic.associatedSol,
+  TimeScale.Symplectic.isNormalized_principalSol, TimeScale.Symplectic.HasNoFocalPoints,
+  TimeScale.Symplectic.IsDisconjugate}
+\uses{lem:7_27, def:7_36}
+\leanok
+$(X; U)$ has no focal points in $(a, b]$ if $X$ is invertible at the dense points, and
+$\ker X^\sigma \subseteq \ker X$ and $X (X^\sigma)^\dagger B \ge 0$ hold.
+\end{definition}
+
+\begin{theorem}[Theorem 7.40]
+\label{thm:7_40}
+\lean{TimeScale.Symplectic.deltaIntegral_quadratic_eq}
+\uses{thm:7_23}
+\leanok
+$\int_a^b z^*(S^*\mathcal{M} + \mathcal{M}S + \mu S^*\mathcal{M}S) z \,\ddelta t = z^*\mathcal{M}z\big|_a^b$
+for solutions $z$ of (7.2) and constant $\mathcal{M}$.
+\end{theorem}
+\begin{proof}
+\leanok
+Fundamental theorem of calculus with the product rule.
+\end{proof}
+
+\chapter{Transformations and trigonometric systems (\S 7.3)}
+
+\begin{theorem}[Theorem 7.44]
+\label{thm:7_44}
+\lean{TimeScale.Symplectic.IsTransformation, TimeScale.Symplectic.transformSys,
+  TimeScale.Symplectic.IsTransformation.deriv_conjTranspose_mul, TimeScale.Symplectic.isSymplecticWrt_transform,
+  TimeScale.Symplectic.isMSolution_transform, TimeScale.Symplectic.IsSymplecticSys.transform,
+  TimeScale.Symplectic.IsConjoinedBasis.transform}
+\uses{def:7_7, lem:7_5, thm:5_3}
+\leanok
+If $\mathcal{R} \in C^1_{\mathrm{rd}}$ is symplectic, then $z = \mathcal{R}\tilde z$ transforms (7.2)
+into the symplectic system $\tilde z^\ddelta = \tilde S \tilde z$ with
+$\tilde S = (\mathcal{R}^\sigma)^{-1}(S\mathcal{R} - \mathcal{R}^\ddelta)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Quotient rule for the solutions; differentiating $\mathcal{R}^*\mathcal{J}\mathcal{R} = \mathcal{J}$
+gives $\mathcal{R}^{\ddelta *}\mathcal{J}\mathcal{R} + \mathcal{R}^{\sigma *}\mathcal{J}\mathcal{R}^\ddelta = 0$,
+and with it
+$\tilde S^*\mathcal{J} + \mathcal{J}\tilde S + \mu \tilde S^*\mathcal{J}\tilde S
+= \mathcal{R}^*(S^*\mathcal{J} + \mathcal{J}S + \mu S^*\mathcal{J}S)\mathcal{R} = 0$.
+\end{proof}
+
+\begin{corollary}[Corollary 7.46, partial]
+\label{cor:7_46}
+\lean{TimeScale.Symplectic.transformSys_toBlocks₁₂, TimeScale.Symplectic.transform_toRows₁,
+  TimeScale.Symplectic.IsTransformation.deriv_toBlocks₁₂, TimeScale.Symplectic.inv_fromBlocks_of_isSymplectic}
+\uses{thm:7_44}
+\leanok
+For $\mathcal{R} = \begin{pmatrix} H & 0 \\ K & H^{*-1} \end{pmatrix}$ (7.17), $\tilde B = (H^\sigma)^{-1} B H^{*-1}$
+and $\tilde x = H^{-1} x$.
+\end{corollary}
+
+\begin{theorem}[Theorem 7.47, corrected]
+\label{thm:7_47}
+\lean{TimeScale.Symplectic.posSemidef_transform, TimeScale.Symplectic.HasNoFocalPoints.transform,
+  TimeScale.Symplectic.IsConjoinedBasis.transform_hasNoFocalPoints}
+\uses{cor:7_46, lem:7_33, def:7_39}
+\leanok
+Transformations (7.17) map conjoined bases without focal points in $(a, b]$ to conjoined bases
+without focal points, provided $X$ is invertible at the right-dense points of $(a, b)$.
+The book assumes this follows from $\mu(t) = 0$, which fails at right-dense, left-scattered
+points (see the formalization notes).
+\end{theorem}
+\begin{proof}
+\leanok
+With $Y = X^\sigma$ and $G = (H^\sigma)^{-1}$: $Y Y^\dagger B = B$ by Lemma 7.33 (or invertibility
+when $\mu = 0$), $X Y^\dagger Y = X$, and $Y (GY)^\dagger (GY) = Y$, so
+$\tilde X (\tilde X^\sigma)^\dagger \tilde B = H^{-1} X Y^\dagger B (H^{-1})^* \ge 0$.
+\end{proof}
+
+\begin{theorem}[Theorem 7.48, reduction of order]
+\label{thm:7_48}
+\lean{TimeScale.Symplectic.reductionIntegral, TimeScale.Symplectic.reduction_key,
+  TimeScale.Symplectic.reductionOfOrder}
+\uses{thm:7_23, thm:7_13, lem:7_27}
+\leanok
+If $(X; U)$ is a conjoined basis with $X$ invertible, then
+$\tilde X = X \int_a^t (X^\sigma)^{-1} B X^{*-1}\ddelta\tau$,
+$\tilde U = U \int_a^t (X^\sigma)^{-1} B X^{*-1}\ddelta\tau + X^{*-1}$ is a conjoined basis
+normalized with $(X; U)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Direct differentiation using $U^\sigma (X^\sigma)^{-1} B - (X^\sigma)^{*-1} X^{\ddelta *} = D$,
+a consequence of (7.3); conjoinedness and normalization follow from the Wronskian identity at $a$.
+\end{proof}
+
+\begin{definition}[Definition 7.50]
+\label{def:7_50}
+\lean{TimeScale.Symplectic.isTransformation_Jmat, TimeScale.Symplectic.IsTrigonometric}
+\uses{thm:7_44}
+\leanok
+(7.2) is trigonometric (self-reciprocal) if the transformation with $\mathcal{R} = \mathcal{J}$
+leaves it unchanged.
+\end{definition}
+
+\begin{lemma}[Lemma 7.51]
+\label{lem:7_51}
+\lean{TimeScale.Symplectic.isTrigonometric_iff, TimeScale.Symplectic.conjTranspose_Jmat_mul_mul_eq_iff_commute,
+  TimeScale.Symplectic.conjTranspose_Jmat_mul_mul_eq_iff, TimeScale.Symplectic.isSymplecticWrt_trig_iff,
+  TimeScale.Symplectic.trig_eq_zero_iff_complex}
+\uses{def:7_50, thm:7_13}
+\leanok
+(7.2) is trigonometric iff $\mathcal{J}^* S \mathcal{J} = S$, iff
+$S = \begin{pmatrix} P & Q \\ -Q & P \end{pmatrix}$ with
+$Q^* - Q + \mu(Q^*P - P^*Q) = P^* + P + \mu(Q^*Q + P^*P) = 0$; for real $P$, $Q$ this means
+$M^* + M + \mu M^*M = 0$ for $M = P + iQ$.
+\end{lemma}
+\begin{proof}
+\leanok
+Block algebra, and separation of real and imaginary parts.
+\end{proof}
+
+\begin{theorem}[Theorem 7.52]
+\label{thm:7_52}
+\lean{TimeScale.Symplectic.trigK, TimeScale.Symplectic.trigR, TimeScale.Symplectic.isSymplectic_trigR,
+  TimeScale.Symplectic.trigR_inv_mul_commute, TimeScale.Symplectic.isTrigonometric_transform}
+\uses{lem:7_51, thm:7_44, lem:7_27}
+\leanok
+For normalized conjoined bases $(X; U)$, $(\tilde X; \tilde U)$ and $H$ with
+$HH^* = XX^* + \tilde X\tilde X^*$, the transformation (7.17) with
+$K = (UX^* + \tilde U\tilde X^*)H^{*-1}$ takes (7.2) into a trigonometric system.
+\end{theorem}
+\begin{proof}
+\leanok
+$H^*K$ is Hermitian by (7.9), so $\mathcal{R}$ is symplectic. The fundamental matrix
+$\mathcal{R}^{-1}(Z\ \tilde Z) = \begin{pmatrix} H^{-1}X & H^{-1}\tilde X \\ -H^{-1}\tilde X & H^{-1}X \end{pmatrix}$
+commutes with $\mathcal{J}$, hence so does $\tilde S$.
+\end{proof}

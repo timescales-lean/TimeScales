@@ -29,7 +29,7 @@ public import TimeScales.Symplectic.MoorePenrose
 * Definition 7.39 asks that `X` be invertible at the dense points of `(a, b]`, and that
   `Ker X^σ ⊆ Ker X` and `X (X^σ)† B ≥ 0` hold on an interval whose closing symbol was lost in the
   text extract. We read it as the points `t ∈ T` with `a < t < b`. Theorem 7.47 is proved
-  pointwise (`TimeScale.Symplectic.noFocalAt_transform`), so it holds for any such choice.
+  pointwise (`TimeScale.Symplectic.posSemidef_transform`), so it holds for any such choice.
 * The Reid Roundabout Theorem 7.43 is quoted in the book without proof (it refers to Hilscher);
   it and Definitions 7.41–7.42 are not formalized.
 -/
