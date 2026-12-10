@@ -108,6 +108,31 @@ jobs:
           deploy: false
           homepage: _site
 
+      # docgen-action builds the API docs only on `push` events. A manual run (for example the
+      # redeploy that mint-note-doi.yml starts after recording a DOI) would otherwise publish the
+      # site without /docs. So each push build saves the docs, and other runs reuse the newest copy.
+      - name: Save API docs for later manual deploys
+        if: github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: _site/docs
+          key: api-docs-${{ github.sha }}
+
+      - name: Reuse API docs from the latest push build
+        if: github.event_name != 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: _site/docs
+          key: api-docs-${{ github.sha }}
+          restore-keys: api-docs-
+
+      - name: Refuse to deploy without API docs
+        run: |
+          if [ ! -f _site/docs/index.html ]; then
+            echo "::error::_site/docs is missing; not deploying a site without API docs. Push to main to rebuild them."
+            exit 1
+          fi
+
       - name: Build AFTS static portal into _site/
         run: python3 scripts/build_site.py --out _site
 
