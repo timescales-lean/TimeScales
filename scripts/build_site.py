@@ -509,7 +509,7 @@ def note_bibtex(n: dict[str, Any]) -> str:
         f"  howpublished = {{Archive of Formalized Time Scales, {n['id']}}},",
     ]
     doi = str(n.get("doi", ""))
-    if doi and doi != "pending":
+    if doi and doi != "pending" and not doi.startswith("10.5072/"):
         lines.append(f"  doi          = {{{doi}}},")
         lines.append(f"  url          = {{https://doi.org/{doi}}},")
     lines.append(f"  note         = {{Lean 4 formalization: {n['repo_url']}}}")
@@ -525,7 +525,13 @@ def build_note_cards(notes: list[dict[str, Any]]) -> str:
         commit = str(n.get("commit", ""))
         pdf_url = f"{repo_url}/blob/{commit}/{n['pdf_path']}"
         doi = str(n.get("doi", "pending"))
-        if doi and doi != "pending":
+        if doi.startswith("10.5072/"):
+            # Test DOI from sandbox.zenodo.org: it does not resolve at doi.org.
+            sandbox_url = f"https://sandbox.zenodo.org/records/{n.get('zenodo_id', '')}"
+            doi_badge = f'<a class="badge" href="{esc(sandbox_url)}">Test DOI (Zenodo sandbox)</a>'
+            doi_btn = f'<a class="btn btn-primary btn-sm" href="{esc(sandbox_url)}">Read PDF (Zenodo sandbox) ↗</a>'
+            pdf_btn = f'<a class="btn btn-sm" href="{esc(pdf_url)}">PDF on GitHub ↗</a>'
+        elif doi and doi != "pending":
             doi_badge = f'<a class="badge badge-ok" href="https://doi.org/{esc(doi)}">DOI {esc(doi)}</a>'
             doi_btn = f'<a class="btn btn-primary btn-sm" href="https://doi.org/{esc(doi)}">Read PDF (DOI) ↗</a>'
             pdf_btn = f'<a class="btn btn-sm" href="{esc(pdf_url)}">PDF on GitHub ↗</a>'
