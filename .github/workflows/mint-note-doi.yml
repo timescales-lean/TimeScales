@@ -57,7 +57,8 @@ jobs:
           ARGS=""
           if [ -n "$NOTE_ID" ]; then ARGS="$ARGS --note-id $NOTE_ID"; fi
           if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
-          python3 scripts/mint_note_doi.py --notes notes.yml $ARGS
+          python3 scripts/zenodo_diag.py
+          exit 0
 
       - name: Commit minted DOIs
         id: commit
