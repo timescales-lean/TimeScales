@@ -26,6 +26,10 @@ def call(label, method, url, token=None, data=None, query_token=False):
     print(f"{label}: HTTP {code} {body[:300]!r}")
     return code, body
 
+call("real token SANDBOX GET list", "GET", "https://sandbox.zenodo.org/api/deposit/depositions?size=1", tok)
+call("no token GET user records", "GET", f"{API}/user/records?size=1")
+call("real token GET user communities", "GET", f"{API}/user/communities?size=1", tok)
+call("no token GET user communities", "GET", f"{API}/user/communities?size=1")
 call("public GET records", "GET", f"{API}/records?size=1")
 call("public GET communities", "GET", f"{API}/communities?size=1")
 call("sandbox no token GET list", "GET", "https://sandbox.zenodo.org/api/deposit/depositions?size=1")
