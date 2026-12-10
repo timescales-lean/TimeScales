@@ -26,6 +26,14 @@ def call(label, method, url, token=None, data=None, query_token=False):
     print(f"{label}: HTTP {code} {body[:300]!r}")
     return code, body
 
+call("public GET records", "GET", f"{API}/records?size=1")
+call("public GET communities", "GET", f"{API}/communities?size=1")
+call("sandbox no token GET list", "GET", "https://sandbox.zenodo.org/api/deposit/depositions?size=1")
+UA_SAVE = UA
+UA = "python-requests/2.32.3"
+call("no token GET list (requests UA)", "GET", f"{API}/deposit/depositions?size=1")
+call("real token GET list (requests UA)", "GET", f"{API}/deposit/depositions?size=1", tok)
+UA = UA_SAVE
 call("no token  GET list", "GET", f"{API}/deposit/depositions?size=1")
 call("bad token GET list", "GET", f"{API}/deposit/depositions?size=1", "x" * 60)
 call("bad token POST", "POST", f"{API}/deposit/depositions", "x" * 60, {})
