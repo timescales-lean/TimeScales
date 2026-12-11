@@ -67,7 +67,7 @@ notes:
     posted: "2026-12-10"
     status: in-review
     repo_url: "https://github.com/texasautiger/backward-jumps-822"
-    commit: "a528cc11686b3bc7dcac20687fa26eee86333319"
+    commit: "87b57b978c8906ef7559830f5b1bb355f900606e"
     pdf_path: "paper/backward-jumps-822.pdf"
     doi: "10.5281/zenodo.25079204"
     zenodo_id: 25079204
