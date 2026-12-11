@@ -12,6 +12,8 @@
 #   2. After the PR merges, .github/workflows/mint-note-doi.yml uploads the PDF to Zenodo,
 #      publishes it, and commits the minted `doi` and `zenodo_id` back to this file,
 #      together with `posted`, the date (America/Chicago) the entry went live on AFTS.
+#      Minting also sets `status: in-review` to `verified`, since a merged entry has passed
+#      the gate; new entries should simply use `status: verified`.
 #      Don't set `doi_commit`, `zenodo_id` or `posted` yourself. Changing `commit` on an entry that already has a DOI mints a new Zenodo version.
 #
 # Authors retain 100% copyright. See `policies.html` for verification scope and terms.
@@ -65,7 +67,7 @@ notes:
     bp_reference: "Corollary 8.22"
     year: 2026
     posted: "2026-12-10"
-    status: in-review
+    status: verified
     repo_url: "https://github.com/texasautiger/backward-jumps-822"
     commit: "87b57b978c8906ef7559830f5b1bb355f900606e"
     pdf_path: "paper/backward-jumps-822.pdf"
@@ -96,7 +98,7 @@ notes:
     bp_reference: "Theorem 6.54"
     year: 2026
     posted: "2026-12-10"
-    status: in-review
+    status: verified
     repo_url: "https://github.com/texasautiger/upper-lower-solutions-654"
     commit: "7bd138489dd90333b7bbd32f72a0a0209a8aef5b"
     pdf_path: "paper/upper-lower-solutions.pdf"

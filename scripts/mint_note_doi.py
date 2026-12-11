@@ -228,6 +228,14 @@ def write_back(path: pathlib.Path, note_id: str, doi: str, zenodo_id: int, commi
         block[1:1] = new
     else:
         block[doi_idx : doi_idx + 1] = new
+    # A minted note has passed the verification gate and been merged, so it is no longer
+    # "in review". Leave "archived" alone.
+    block = [
+        re.sub(rf"^({indent}status:\s*)\"?in-review\"?\s*$", r"\1verified", l.rstrip("\n")) + "\n"
+        if re.match(rf"^{indent}status:", l)
+        else l
+        for l in block
+    ]
     lines[start:end] = block
     path.write_text("".join(lines), encoding="utf-8")
 
