@@ -253,3 +253,32 @@ notes:
       the terminal jump example has discontinuous velocity and falls outside the
       iterated solution class. Existence in that class is outside the formalization.
       The axiom audit reports only propext, Classical.choice, and Quot.sound.
+
+  - id: AFTS-N-2026-008
+    title: "The sign of the conjugate Green function at a terminal jump"
+    authors:
+      - "John M. Davis"
+    kind: correction
+    bp_reference: "Chapter 4, Theorem 4.80 (p. 172), with Corollaries 4.74 and 4.76"
+    year: 2026
+    status: verified
+    repo_url: "https://github.com/texasautiger/green-sign-480"
+    commit: "180b0a08bc42e9c187b023bb7d49409ade1b030c"
+    pdf_path: "paper/green-sign-480.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.4.0"
+    abstract: >
+      Under the hypotheses of Bohner and Peterson’s Theorem 4.80, the canonical conjugate
+      Green function is strictly negative at an interior pair exactly when the forward jump
+      of the source lies before the right boundary. If the jump reaches that boundary, the
+      entire column vanishes. On the mixed time scale {0,1} ∪ [2,3], the free equation with
+      a = 0 and b = 2 satisfies the printed hypotheses and gives G(1,1) = 0.
+    notes: >
+      AFTS identified the endpoint exception and the mixed example and proved strict
+      negativity when the jump precedes the boundary. The note proves the zero-column
+      case and the converse, and verifies the hypotheses and the vanishing column in the
+      example. The axiom audit of all four declarations reports only propext,
+      Classical.choice, and Quot.sound.
