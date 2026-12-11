@@ -187,3 +187,34 @@ notes:
       MonotoneDirichletExample.cauchy_counterexample verifies the example with solutions
       zero and the fourth power. The axiom audit of five declarations reports only
       propext, Classical.choice, and Quot.sound.
+
+  - id: AFTS-N-2026-006
+    title: "Propagation of contact between lower and upper solutions on time scales"
+    authors:
+      - "John M. Davis"
+    kind: correction
+    bp_reference: "Chapter 6, Theorem 6.59 (pp. 284–285), application of Theorem 6.54"
+    year: 2026
+    posted: "2026-12-11"
+    status: verified
+    repo_url: "https://github.com/texasautiger/barrier-contact-659"
+    commit: "542295a979fb930d331e8eec14e7de176cd5fd12"
+    pdf_path: "paper/barrier-contact.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.4.0"
+    abstract: >
+      Bohner and Peterson’s Theorem 6.59 propagates contact between ordered lower
+      and upper solutions under uniqueness of initial value problems. A shorter
+      Dirichlet problem has a right boundary of the form σ²(q). On the mixed time
+      scale [-1,0] ∪ {1,2}, these endpoints omit both 0 and 1. Continuity of the
+      delta velocities and the forward jump identity extend agreement from the
+      available endpoints to the full boundary interval.
+    notes: >
+      Green650.Window.theorem659 assumes ambient derivative witnesses and two-sided
+      IVP uniqueness on smaller equation intervals. Mixed659.endpoint_image computes
+      the double-jump image, Mixed659.omitted excludes 0 and 1, and Mixed659.recover
+      recovers equal values and velocities at 0 and equal values at 1. The audit
+      reports only propext, Classical.choice, and Quot.sound for all four results.
