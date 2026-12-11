@@ -261,11 +261,14 @@ notes:
     kind: correction
     bp_reference: "Chapter 4, Theorem 4.80 (p. 172), with Corollaries 4.74 and 4.76"
     year: 2026
+    posted: "2026-12-11"
     status: verified
     repo_url: "https://github.com/texasautiger/green-sign-480"
     commit: "180b0a08bc42e9c187b023bb7d49409ade1b030c"
     pdf_path: "paper/green-sign-480.pdf"
-    doi: pending
+    doi: "10.5281/zenodo.25107927"
+    zenodo_id: 25107927
+    doi_commit: "180b0a08bc42e9c187b023bb7d49409ade1b030c"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
