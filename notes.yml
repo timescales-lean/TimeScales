@@ -97,7 +97,7 @@ notes:
     year: 2026
     status: in-review
     repo_url: "https://github.com/texasautiger/upper-lower-solutions-654"
-    commit: "e01d4ca6e012a4313feb79002fdccd845659708c"
+    commit: "7bd138489dd90333b7bbd32f72a0a0209a8aef5b"
     pdf_path: "paper/upper-lower-solutions.pdf"
     doi: pending
     code_license: "Apache-2.0"
