@@ -200,7 +200,9 @@ notes:
     repo_url: "https://github.com/texasautiger/barrier-contact-659"
     commit: "542295a979fb930d331e8eec14e7de176cd5fd12"
     pdf_path: "paper/barrier-contact.pdf"
-    doi: pending
+    doi: "10.5281/zenodo.25102268"
+    zenodo_id: 25102268
+    doi_commit: "542295a979fb930d331e8eec14e7de176cd5fd12"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
