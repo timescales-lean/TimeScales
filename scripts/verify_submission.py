@@ -85,7 +85,7 @@ def load_papers(path: pathlib.Path) -> list[dict[str, Any]]:
 
 
 # Bookkeeping fields written by the DOI bot; changing only these does not trigger re-verification.
-BOT_FIELDS = {"doi", "zenodo_id", "doi_commit"}
+BOT_FIELDS = {"doi", "zenodo_id", "doi_commit", "posted"}
 
 
 def diff_entries(

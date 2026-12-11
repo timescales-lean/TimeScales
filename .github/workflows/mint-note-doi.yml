@@ -1,7 +1,10 @@
 name: Mint Zenodo DOIs for Tier 3 Notes
 
-# After a notes.yml change lands on main, deposit the PDF of every note with `doi: pending`
-# (or with a new pinned commit) on Zenodo, publish it, and commit the DOI back to notes.yml.
+# After a papers.yml or notes.yml change lands on main:
+#   1. record the date each new entry was posted on AFTS (`posted:`, scripts/stamp_posted_dates.py);
+#   2. deposit the PDF of every note with `doi: pending` (or with a new pinned commit) on Zenodo,
+#      publish it, and record the DOI in notes.yml;
+# then commit both back to main and redeploy the site.
 #
 # Repository settings used:
 #   secret   ZENODO_TOKEN      Zenodo token with scopes deposit:write and deposit:actions.
@@ -14,6 +17,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "papers.yml"
       - "notes.yml"
   workflow_dispatch:
     inputs:
@@ -46,6 +50,10 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
 
+      - name: Record posted dates for new entries
+        if: ${{ inputs.dry_run != true }}
+        run: python3 scripts/stamp_posted_dates.py papers.yml notes.yml
+
       - name: Deposit PDFs on Zenodo
         env:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
@@ -59,25 +67,27 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           python3 scripts/mint_note_doi.py --notes notes.yml $ARGS
 
-      - name: Commit minted DOIs
+      # Runs even if minting failed, so that posted dates are still recorded.
+      - name: Commit posted dates and minted DOIs
         id: commit
+        if: ${{ !cancelled() }}
         run: |
-          if git diff --quiet notes.yml; then
-            echo "No DOIs minted."
+          if git diff --quiet papers.yml notes.yml; then
+            echo "Nothing to record."
             echo "pushed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add notes.yml
-          git commit -m "chore(notes): record minted Zenodo DOIs"
+          git add papers.yml notes.yml
+          git commit -m "chore(registry): record posted dates and minted Zenodo DOIs"
           git push
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
       # Pushes made with GITHUB_TOKEN do not trigger other workflows, so start the site deploy
       # explicitly to publish the new DOIs.
       - name: Redeploy the site
-        if: steps.commit.outputs.pushed == 'true'
+        if: ${{ !cancelled() && steps.commit.outputs.pushed == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy.yml --ref main

@@ -10,8 +10,9 @@
 #      (.github/workflows/verify-submission.yml) builds the repository at `commit`,
 #      audits axioms, and checks that `pdf_path` is a PDF at that commit.
 #   2. After the PR merges, .github/workflows/mint-note-doi.yml uploads the PDF to Zenodo,
-#      publishes it, and commits the minted `doi` and `zenodo_id` back to this file.
-#      Changing `commit` on an entry that already has a DOI mints a new Zenodo version.
+#      publishes it, and commits the minted `doi` and `zenodo_id` back to this file,
+#      together with `posted`, the date (America/Chicago) the entry went live on AFTS.
+#      Don't set `doi_commit`, `zenodo_id` or `posted` yourself. Changing `commit` on an entry that already has a DOI mints a new Zenodo version.
 #
 # Authors retain 100% copyright. See `policies.html` for verification scope and terms.
 
@@ -23,6 +24,7 @@ notes:
     kind: correction
     bp_reference: "Theorem 7.43 (and Theorem 6.47)"
     year: 2026
+    posted: "2026-12-10"
     status: verified
     repo_url: "https://github.com/texasautiger/lean-reid-roundabout"
     commit: "32550bb6b289af889c7844216e1d1e8b1744959d"
@@ -62,6 +64,7 @@ notes:
     kind: extension
     bp_reference: "Corollary 8.22"
     year: 2026
+    posted: "2026-12-10"
     status: in-review
     repo_url: "https://github.com/texasautiger/backward-jumps-822"
     commit: "a528cc11686b3bc7dcac20687fa26eee86333319"

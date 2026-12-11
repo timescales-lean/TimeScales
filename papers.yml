@@ -3,6 +3,9 @@
 # Each entry records an opt-in, machine-verified Lean 4 formalization built on top of
 # the canonical `timescales-lean/TimeScales` library. Authors retain 100% copyright and
 # face zero publication embargo. See `policies.html` for full verification scope and terms.
+#
+# `posted` is the date (America/Chicago) an entry went live on AFTS. After a PR adding an entry
+# merges, .github/workflows/mint-note-doi.yml fills it in automatically; don't set it yourself.
 
 papers:
   - id: AFTS-2026-001
@@ -13,6 +16,7 @@ papers:
       - "Dylan Poulsen"
     venue: "Electronic Journal of Differential Equations, Vol. 2026, No. 04, pp. 1–20"
     year: 2026
+    posted: "2026-12-01"
     status: verified
     paper_url: "https://ejde.math.txstate.edu/Volumes/2026/04/abstr.html"
     repo_url: "https://github.com/drspoulsen/ergodic-plane-lean"
@@ -71,6 +75,7 @@ papers:
       - "Ian A. Gravagne"
     venue: "Dynamics of Continuous, Discrete and Impulsive Systems, Series A: Mathematical Analysis, Vol. 25, No. 3, pp. 159–173"
     year: 2018
+    posted: "2026-12-04"
     status: verified
     paper_url: "https://online.watsci.org/abstract_pdf/2018v25/v25n3a-pdf/2.pdf"
     repo_url: "https://github.com/drspoulsen/ues-geometry-lean"

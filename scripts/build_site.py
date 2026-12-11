@@ -8,6 +8,7 @@ and renders a clean, accessible, zero-framework static site into `_site/`.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import html
 import json
 import pathlib
@@ -496,6 +497,18 @@ def build_index(
     )
 
 
+def posted_label(entry: dict[str, Any]) -> str:
+    """'Posted on AFTS: December 10, 2026 · ' for an entry with a `posted` date, else ''."""
+    raw = entry.get("posted")
+    if not raw:
+        return ""
+    try:
+        d = raw if isinstance(raw, dt.date) else dt.date.fromisoformat(str(raw))
+    except ValueError:
+        return ""
+    return f"Posted on AFTS: {d.strftime('%B')} {d.day}, {d.year} · "
+
+
 def note_bibtex(n: dict[str, Any]) -> str:
     authors = " and ".join(
         a if "," in a else f"{a.split()[-1]}, {' '.join(a.split()[:-1])}" for a in n.get("authors", [])
@@ -556,7 +569,7 @@ def build_note_cards(notes: list[dict[str, Any]]) -> str:
   <div class="callout callout-ok" style="margin-block: 0.9rem;">
     <strong>Formalization Notes:</strong> {esc(n.get('notes', ''))}
   </div>
-  <p style="font-size: 0.9rem; color: var(--muted);">Pinned commit: <code>{esc(commit[:10])}</code></p>
+  <p style="font-size: 0.9rem; color: var(--muted);">{esc(posted_label(n))}Pinned commit: <code>{esc(commit[:10])}</code></p>
   <div class="cta-row" style="margin-block-end: 0.9rem;">
     {doi_btn}
     {pdf_btn}
@@ -605,7 +618,7 @@ def build_archive(
     <strong>Verification &amp; Formalization Notes:</strong> {esc(p.get('notes', ''))}
   </div>
   <p style="font-size: 0.9rem; color: var(--muted);">
-    Pinned commit: <code>{esc(commit_short)}</code> · DOI: <code>{esc(p.get('doi', 'TBD'))}</code>
+    {esc(posted_label(p))}Pinned commit: <code>{esc(commit_short)}</code> · DOI: <code>{esc(p.get('doi', 'TBD'))}</code>
   </p>
   <div class="cta-row" style="margin-block-end: 0.9rem;">
     <a class="btn btn-primary btn-sm" href="{esc(p['blueprint_url'])}">Interactive Blueprint ↗</a>
