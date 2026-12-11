@@ -87,3 +87,34 @@ notes:
       bijectivity, and a maximal solution whose displacement at the preceding integer exceeds
       the bound. The axiom audit reports only propext, Classical.choice, and Quot.sound.
       The bundled third-party Brouwer sources retain their MIT license.
+
+  - id: AFTS-N-2026-003
+    title: "Trapping solutions between upper and lower solutions on a time scale"
+    authors:
+      - "John M. Davis"
+    kind: correction
+    bp_reference: "Theorem 6.54"
+    year: 2026
+    status: in-review
+    repo_url: "https://github.com/texasautiger/upper-lower-solutions-654"
+    commit: "e01d4ca6e012a4313feb79002fdccd845659708c"
+    pdf_path: "paper/upper-lower-solutions.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.4.0"
+    abstract: >
+      The proof of Bohner and Peterson's Theorem 6.54 invokes continuity of a modified
+      forcing. On a mixed time scale its value at a left-dense, right-scattered point can
+      differ from its left limit, even for affine barriers and zero forcing. Continuity is
+      preserved in the Green operator by keeping the equation time and the barrier time as
+      separate variables, and a shifted maximum principle places the resulting solution
+      between the barriers.
+    notes: >
+      Lean verifies the discontinuity of the printed modification on a mixed time scale
+      (Printed654.not_continuousOn) and the repaired existence theorem
+      (Green650.Window.theorem654), via a shifted maximum principle, a Green operator with two
+      time arguments, and compact-image Schauder. The axiom audit reports only propext,
+      Classical.choice, and Quot.sound. The bundled third-party Brouwer sources retain their
+      MIT license.
