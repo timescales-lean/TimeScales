@@ -228,11 +228,14 @@ notes:
     kind: extension
     bp_reference: "Chapter 3, Theorem 3.4 (uniqueness), with Definitions 1.27 and 3.3"
     year: 2026
+    posted: "2026-12-11"
     status: verified
     repo_url: "https://github.com/texasautiger/terminal-jump-34"
     commit: "a50c9948daeb7014594b91fef8e0b724325ef24d"
     pdf_path: "paper/initial-data-terminal-jump.pdf"
-    doi: pending
+    doi: "10.5281/zenodo.25105463"
+    zenodo_id: 25105463
+    doi_commit: "a50c9948daeb7014594b91fef8e0b724325ef24d"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
