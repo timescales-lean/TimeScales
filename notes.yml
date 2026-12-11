@@ -220,3 +220,33 @@ notes:
       the double-jump image, Mixed659.omitted excludes 0 and 1, and Mixed659.recover
       recovers equal values and velocities at 0 and equal values at 1. The audit
       reports only propext, Classical.choice, and Quot.sound for all four results.
+
+  - id: AFTS-N-2026-007
+    title: "Second order initial data at a terminal jump on a time scale"
+    authors:
+      - "John M. Davis"
+    kind: extension
+    bp_reference: "Chapter 3, Theorem 3.4 (uniqueness), with Definitions 1.27 and 3.3"
+    year: 2026
+    status: verified
+    repo_url: "https://github.com/texasautiger/terminal-jump-34"
+    commit: "a50c9948daeb7014594b91fef8e0b724325ef24d"
+    pdf_path: "paper/initial-data-terminal-jump.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.4.0"
+    abstract: >
+      Bohner and Peterson’s Theorem 3.4 allows initial data anywhere in the first
+      derivative domain. Even when the scalar equation is imposed only where both
+      the point and its forward jump lie in that domain, continuity of the velocity
+      there suffices for uniqueness on the whole time scale. The textbook’s iterated
+      derivative supplies this continuity. On [0,1] ∪ {2}, two solutions of the
+      weaker equation have the same value and velocity at 1 but differ at 0.
+    notes: >
+      Lean verifies uniqueness by completing the velocity at the omitted maximum
+      and applying uniqueness for the regressive companion system. It verifies that
+      the terminal jump example has discontinuous velocity and falls outside the
+      iterated solution class. Existence in that class is outside the formalization.
+      The axiom audit reports only propext, Classical.choice, and Quot.sound.
