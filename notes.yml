@@ -293,11 +293,14 @@ notes:
     kind: correction
     bp_reference: "Chapter 5, Definition 5.56 and Theorem 5.57 (Jacobi’s condition), p. 212"
     year: 2026
+    posted: "2026-12-11"
     status: verified
     repo_url: "https://github.com/texasautiger/jacobi-endpoint-557"
     commit: "266c866ef8319d92955006d58f20f54aa3d8c68a"
     pdf_path: "paper/jacobi-endpoint-557.pdf"
-    doi: pending
+    doi: "10.5281/zenodo.25108813"
+    zenodo_id: 25108813
+    doi_commit: "266c866ef8319d92955006d58f20f54aa3d8c68a"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
