@@ -285,3 +285,34 @@ notes:
       case and the converse, and verifies the hypotheses and the vanishing column in the
       example. The axiom audit of all four declarations reports only propext,
       Classical.choice, and Quot.sound.
+
+  - id: AFTS-N-2026-009
+    title: "The endpoint in Jacobi’s condition on a time scale"
+    authors:
+      - "John M. Davis"
+    kind: correction
+    bp_reference: "Chapter 5, Definition 5.56 and Theorem 5.57 (Jacobi’s condition), p. 212"
+    year: 2026
+    status: verified
+    repo_url: "https://github.com/texasautiger/jacobi-endpoint-557"
+    commit: "266c866ef8319d92955006d58f20f54aa3d8c68a"
+    pdf_path: "paper/jacobi-endpoint-557.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.4.0"
+    abstract: >
+      The necessity direction of Bohner and Peterson’s Theorem 5.57 requires an endpoint
+      correction to Definition 5.56. On the time scale [0,1] ∪ {2}, the Dirichlet functional
+      on [0,1] is positive definite and the principal solution is invertible on (0,1], yet
+      the printed sign test gives D(1) = −1. The integral ends at 1, whereas D(1) uses the
+      outgoing jump to 2. The corrected criterion requires positivity of D on (a,b) and
+      retains invertibility of the principal solution on (a,b].
+    notes: >
+      AFTS identified the endpoint exception and the example and proved the corrected
+      Jacobi equivalence. Lean verifies the coefficient and endpoint hypotheses, identifies
+      the principal solution, and proves positive definiteness and failure of the printed
+      sign test for the same coefficients. It obtains positivity from the AFTS sufficiency
+      implication. The audit of five declarations reports only propext, Classical.choice,
+      and Quot.sound.
