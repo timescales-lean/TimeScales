@@ -319,3 +319,34 @@ notes:
       sign test for the same coefficients. It obtains positivity from the AFTS sufficiency
       implication. The audit of five declarations reports only propext, Classical.choice,
       and Quot.sound.
+
+  - id: AFTS-N-2026-010
+    title: "Endpoint dependence of the spectrum on the integer time scale"
+    authors:
+      - "John M. Davis"
+    kind: correction
+    bp_reference: "Chapter 4, §4.5, (4.51), Definition 4.92, (4.55), and Theorem 4.100"
+    year: 2026
+    status: verified
+    repo_url: "https://github.com/texasautiger/endpoint-spectrum-4100"
+    commit: "758dbb304de9abd4c1e84cf2daddda37459c0ed3"
+    pdf_path: "paper/characteristic-limit-4100.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.4.0"
+    abstract: >
+      On the integer time scale with consecutive endpoints a = 1 and b = 2, the two
+      boundary conditions printed in (4.51) can impose the same constraint. Evaluating
+      the right boundary at ρ(b) gives every real parameter as an eigenvalue, while
+      evaluation at b as in AFTS gives the empty spectrum for the same normalized data.
+      The respective characteristic functions are identically zero and one, so both
+      violate the divergence assertion of Theorem 4.100. The shifted inner product in
+      (4.55) is one for every pair of parameters, and the generalized zero count
+      vanishes throughout.
+    notes: >
+      Lean verifies the two spectra for the same coefficients, both characteristic
+      values, the limit in (4.55), and the zero count. For the boundary at b, the
+      exact divergence criterion combines two existing AFTS results. All eight
+      audited theorems use only propext, Classical.choice, and Quot.sound.
