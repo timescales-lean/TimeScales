@@ -327,11 +327,14 @@ notes:
     kind: correction
     bp_reference: "Chapter 4, §4.5, (4.51), Definition 4.92, (4.55), and Theorem 4.100"
     year: 2026
+    posted: "2026-12-12"
     status: verified
     repo_url: "https://github.com/texasautiger/endpoint-spectrum-4100"
     commit: "758dbb304de9abd4c1e84cf2daddda37459c0ed3"
     pdf_path: "paper/characteristic-limit-4100.pdf"
-    doi: pending
+    doi: "10.5281/zenodo.25131578"
+    zenodo_id: 25131578
+    doi_commit: "758dbb304de9abd4c1e84cf2daddda37459c0ed3"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
