@@ -353,3 +353,36 @@ notes:
       values, the limit in (4.55), and the zero count. For the boundary at b, the
       exact divergence criterion combines two existing AFTS results. All eight
       audited theorems use only propext, Classical.choice, and Quot.sound.
+
+  - id: AFTS-N-2026-011
+    title: "Two obstructions to global existence for self-adjoint equations on time scales"
+    authors:
+      - "John M. Davis"
+    kind: correction
+    bp_reference: "Chapter 4, §4.1, Theorem 4.5 and its solution domain (pp. 135–136)"
+    year: 2026
+    status: verified
+    repo_url: "https://github.com/texasautiger/reciprocal-regularity-45"
+    commit: "adc5e8c136481461c63355e758bae8ab4ba944f3"
+    pdf_path: "paper/reciprocal-regularity-45.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.4.0"
+    abstract: >
+      Two initial value problems on [−1,0] ∪ [1,∞) separate the coefficient and
+      solution regularity assumptions in Theorem 4.5. In the first, a positive
+      rd-continuous coefficient has a reciprocal with no finite left limit at zero,
+      and the prescribed data admit no global solution. In the second, the coefficient
+      and its reciprocal are bounded and rd-continuous. A global solution exists in
+      the AFTS quasi-derivative domain, but the data force the delta derivative to
+      jump from 1 to 1/2 at zero. Reciprocal rd-continuity alone therefore does not
+      restore existence in the printed domain, which requires a continuous delta derivative.
+    notes: >
+      AFTS identifies both regularity issues. Lean verifies the coefficient hypotheses,
+      nonexistence in both domains in the first example, and failure of reciprocal
+      rd-continuity there. In the second it verifies reciprocal rd-continuity, obtains
+      existence from the AFTS theorem, and proves nonexistence in the printed domain.
+      The paper gives an explicit solution for the second example. All eight audited
+      declarations report only propext, Classical.choice, and Quot.sound.
