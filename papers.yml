@@ -162,18 +162,17 @@ papers:
       verified cleanly with 0 sorrys and standard axioms only (12,867 lines across 16 Lean
       modules built on TimeScales v0.5.0; 56 main declarations audited via
       scripts/audit_axioms.lean and 92 blueprint declarations checked). Formalization surfaced
-      and resolved several subtleties and printed errata: (1) Lemma 2's general quadratic-form
+      and resolved two printed errata in the 2019 paper: (1) Lemma 2's general quadratic-form
       identity requires $\operatorname{Cov}(u, v)^T$ rather than $\operatorname{Cov}(u, v)$
-      (agreeing in the symmetric / $u = v$ case); (2) Lemma 3 includes an explicit a.e.
+      (agreeing in the symmetric / $u = v$ case used downstream); and (2) Section 5
+      Corollaries 3–4 operate on $H(2n)$ with $\Pi(X) = \mathbb{E}[(\mu\mathcal{J}(\mu) - J)^T
+      X (\mu\mathcal{J}(\mu) - J)]$ and matrix $J/\mathcal{J}(\mu)$ (fixing the printed
+      $H(n)$, $P \to X$, and $L/\mathcal{L}(\mu)$ typos, and stating both fixed-$(H, K)$ and
+      existential stabilization forms). Notable formalization details: Abou-Kandil Theorem
+      6.8.1 is proved self-contained rather than axiomatized, Lemma 3 includes an explicit a.e.
       nonvanishing guard $1 + z\mu \neq 0$ for Mathlib's $\log 0 = 0$ convention, and Lemma 4
-      formalizes the curvature $\mathbb{E}[\mu^2]/\mathbb{E}[\mu]$ under bounded support
-      $0 \le \mu \le M$ a.e. with positive ball radius $1/(2M)$ and corrected $1/2$ derivative
-      factors; (3) Abou-Kandil Theorem 6.8.1 is proved self-contained rather than axiomatized;
-      (4) Theorem 4 uses the columns of $\mu A(\mu)$; and (5) Section 5 Corollaries 3–4
-      operate on $H(2n)$ with $\Pi(X) = \mathbb{E}[(\mu\mathcal{J}(\mu) - J)^T X
-      (\mu\mathcal{J}(\mu) - J)]$ (fixing the printed $H(n)$, $P \to X$, and
-      $L/\mathcal{L}(\mu) \to J/\mathcal{J}(\mu)$ typos) and are stated in both fixed-$(H, K)$
-      and existential stabilization forms.
+      currently formalizes the origin curvature $\mathbb{E}[\mu^2]/\mathbb{E}[\mu]$ under
+      bounded support $0 \le \mu \le M$ a.e.
     bibtex: |
       @article{poulsen2019mean,
         author  = {Poulsen, Dylan and Davis, John M. and Gravagne, Ian A.},
