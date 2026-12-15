@@ -123,3 +123,63 @@ papers:
         number  = {3},
         pages   = {159--173}
       }
+
+  - id: AFTS-2026-003
+    title: "Mean Square Stability for Systems on Stochastically Generated Discrete Time Scales"
+    authors:
+      - "Dylan Poulsen"
+      - "John M. Davis"
+      - "Ian A. Gravagne"
+    venue: "Nonlinear Analysis: Hybrid Systems, Vol. 31, pp. 41–55"
+    year: 2019
+    status: verified
+    paper_url: "https://doi.org/10.1016/j.nahs.2018.08.001"
+    repo_url: "https://github.com/drspoulsen/stochastic-timescales-lean"
+    commit: "a001bb8e28862f57a626c0cf55548c1fd42cd1f8"
+    blueprint_url: "https://dylanpoulsen.com/stochastic-timescales-lean/blueprint/"
+    docs_url: "https://dylanpoulsen.com/stochastic-timescales-lean/docs/"
+    doi: "10.5281/zenodo.PENDING"
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.5.0"
+    summary: >
+      Complete Lean 4 formalization of mean-square stability on i.i.d. discrete stochastic
+      time scales, including equivalence of second-moment and mean-square stability (Lemma 1),
+      covariance quadratic-form and conditional-factorization identities (Lemma 2, Corollary 1),
+      the full six-way Lyapunov/spectral classification for $\mu$-varying systems via linearly
+      perturbed Stein equations and a self-contained proof of Abou-Kandil Theorem 6.8.1
+      (Theorem 2), the LTI Hilger-disc characterization $\operatorname{spec}(A) \subseteq
+      \mathcal{H}_{\mathbb{E}[\mu^2]/\mathbb{E}[\mu]}$ (Corollary 2), osculating-circle
+      geometry (Lemmas 3–4), the $\mathrm{Beta}(1, 1/3)$ and $\mathrm{Exp}(1/2)$ worked
+      examples (Section 3.1), the Ran–Reurings fixed-point sufficient condition (Theorems 3–4,
+      Lemmas 5–8), and observer-based state-feedback stabilization with continuous-time
+      sample-and-hold discretization and block upper-triangular spectrum splitting
+      (Section 5, Corollaries 3–4).
+    notes: >
+      All numbered theorems, lemmas, corollaries, and both Section 3.1 worked examples are
+      verified cleanly with 0 sorrys and standard axioms only (12,867 lines across 16 Lean
+      modules built on TimeScales v0.5.0; 56 main declarations audited via
+      scripts/audit_axioms.lean and 92 blueprint declarations checked). Formalization surfaced
+      and resolved several subtleties and printed errata: (1) Lemma 2's general quadratic-form
+      identity requires $\operatorname{Cov}(u, v)^T$ rather than $\operatorname{Cov}(u, v)$
+      (agreeing in the symmetric / $u = v$ case); (2) Lemma 3 includes an explicit a.e.
+      nonvanishing guard $1 + z\mu \neq 0$ for Mathlib's $\log 0 = 0$ convention, and Lemma 4
+      formalizes the curvature $\mathbb{E}[\mu^2]/\mathbb{E}[\mu]$ under bounded support
+      $0 \le \mu \le M$ a.e. with positive ball radius $1/(2M)$ and corrected $1/2$ derivative
+      factors; (3) Abou-Kandil Theorem 6.8.1 is proved self-contained rather than axiomatized;
+      (4) Theorem 4 uses the columns of $\mu A(\mu)$; and (5) Section 5 Corollaries 3–4
+      operate on $H(2n)$ with $\Pi(X) = \mathbb{E}[(\mu\mathcal{J}(\mu) - J)^T X
+      (\mu\mathcal{J}(\mu) - J)]$ (fixing the printed $H(n)$, $P \to X$, and
+      $L/\mathcal{L}(\mu) \to J/\mathcal{J}(\mu)$ typos) and are stated in both fixed-$(H, K)$
+      and existential stabilization forms.
+    bibtex: |
+      @article{poulsen2019mean,
+        author  = {Poulsen, Dylan and Davis, John M. and Gravagne, Ian A.},
+        title   = {Mean square stability for systems on stochastically generated discrete time scales},
+        journal = {Nonlinear Analysis: Hybrid Systems},
+        year    = {2019},
+        volume  = {31},
+        pages   = {41--55},
+        doi     = {10.1016/j.nahs.2018.08.001}
+      }
