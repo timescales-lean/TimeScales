@@ -132,6 +132,7 @@ papers:
       - "Ian A. Gravagne"
     venue: "Nonlinear Analysis: Hybrid Systems, Vol. 31, pp. 41–55"
     year: 2019
+    posted: "2026-12-15"
     status: verified
     paper_url: "https://doi.org/10.1016/j.nahs.2018.08.001"
     repo_url: "https://github.com/drspoulsen/stochastic-timescales-lean"
