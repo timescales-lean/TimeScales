@@ -187,3 +187,57 @@ papers:
         pages   = {41--55},
         doi     = {10.1016/j.nahs.2018.08.001}
       }
+
+  - id: AFTS-2026-004
+    title: "Optimal Control on Stochastic Time Scales"
+    authors:
+      - "Dylan R. Poulsen"
+      - "John M. Davis"
+      - "Ian A. Gravagne"
+    venue: "IFAC-PapersOnLine (20th IFAC World Congress, Toulouse), Vol. 50, No. 1, pp. 14954–14959 (Preprints pp. 15426–15431)"
+    year: 2017
+    posted: "2026-12-15"
+    status: verified
+    paper_url: "https://doi.org/10.1016/j.ifacol.2017.08.2550"
+    repo_url: "https://github.com/drspoulsen/stochastic-timescales-lean"
+    commit: "bf95502c8b8d0a230cd3546826b1ae32bf116c9a"
+    blueprint_url: "https://dylanpoulsen.com/stochastic-timescales-lean/blueprint/"
+    docs_url: "https://dylanpoulsen.com/stochastic-timescales-lean/docs/"
+    doi: "10.5281/zenodo.PENDING"
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.5.0"
+    summary: >
+      Complete Lean 4 formalization of the finite-horizon and infinite-horizon optimal
+      regulator problem on i.i.d. discrete stochastic time scales, including the
+      $\mu$-varying stochastic time-scale dynamic Riccati equation ($\mu$-STSDRE),
+      one-step Bellman completion-of-squares optimality, Loewner monotonicity and
+      continuity of the Riccati operator, the closed-loop Lyapunov identity (eq. 6),
+      Theorem 3 (convergence $V_0(N) \to V > 0$, $\mu$-STSARE solution $V = \mathcal{R}(V)$,
+      closed-loop mean-square exponential stability via Theorem 1, and telescoping
+      infinite-horizon cost $\mathbb{E}[J_\infty(x_0, Kx)] = x_0^T V x_0$), the linearly
+      perturbed Riccati equation equivalence, and the Section 5 weight matrices.
+    notes: >
+      Verified cleanly with 0 sorrys and standard axioms only across three dedicated modules
+      (StochTimeScale/Chapter4Riccati.lean, Chapter4InfiniteHorizon.lean, IFAC2017.lean;
+      1,535 lines built on TimeScales v0.5.0, audited via scripts/audit_axioms.lean and
+      included in the interactive blueprint). Formalization surfaced and resolved three
+      subtleties/printed errata in the 2017 preprint: (1) Theorem 3(3) and p. 15429 omitted
+      the leading minus sign on the optimal feedback gain $K$ (which is present in eq. (5)
+      and Section 5 and required for eq. (6)); (2) the linearly perturbed Riccati equation
+      on p. 15430 omitted $\mathbb{E}[\mu]$ on $Q$ and $R$ and printed $+$ instead of $-$
+      before the Schur-complement term; and (3) $R > 0$ (with $\mathbb{E}[\mu] > 0$) ensures
+      invertibility of $S(V) = \mathbb{E}[\mu] R + \mathbb{E}[(\mu\mathcal{B}(\mu))^T V
+      (\mu\mathcal{B}(\mu))]$ for all $V \ge 0$, including $V_N = Q^f = 0$.
+    bibtex: |
+      @inproceedings{poulsen2017optimal,
+        author    = {Poulsen, Dylan R. and Davis, John M. and Gravagne, Ian A.},
+        title     = {Optimal Control on Stochastic Time Scales},
+        booktitle = {IFAC-PapersOnLine (20th IFAC World Congress)},
+        volume    = {50},
+        number    = {1},
+        pages     = {14954--14959},
+        year      = {2017},
+        doi       = {10.1016/j.ifacol.2017.08.2550}
+      }
