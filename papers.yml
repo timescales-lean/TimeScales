@@ -176,7 +176,6 @@ papers:
       and $\mathbb{E}[\mu] > 0$ (using the right-hand derivative $g_x^+(0, 0)$ in general, or
       two-sided $g_x(0, 0)$ whenever differentiable at $0$), which applies directly to the
       unbounded $\mathrm{Exp}(1/2)$ example.
->>>>>>> 0fc82dd (Update AFTS-2026-003 with refined finite-second-moment Lemma 4)
     bibtex: |
       @article{poulsen2019mean,
         author  = {Poulsen, Dylan and Davis, John M. and Gravagne, Ian A.},
@@ -200,7 +199,7 @@ papers:
     status: verified
     paper_url: "https://doi.org/10.1016/j.ifacol.2017.08.2550"
     repo_url: "https://github.com/drspoulsen/stochastic-timescales-lean"
-    commit: "bf95502c8b8d0a230cd3546826b1ae32bf116c9a"
+    commit: "cc77c80c8c4f3a5f42289676d7285fd7ff1ffd42"
     blueprint_url: "https://dylanpoulsen.com/stochastic-timescales-lean/blueprint/"
     docs_url: "https://dylanpoulsen.com/stochastic-timescales-lean/docs/"
     doi: "10.5281/zenodo.PENDING"
@@ -212,24 +211,33 @@ papers:
       Complete Lean 4 formalization of the finite-horizon and infinite-horizon optimal
       regulator problem on i.i.d. discrete stochastic time scales, including the
       $\mu$-varying stochastic time-scale dynamic Riccati equation ($\mu$-STSDRE),
-      one-step Bellman completion-of-squares optimality, Loewner monotonicity and
-      continuity of the Riccati operator, the closed-loop Lyapunov identity (eq. 6),
-      Theorem 3 (convergence $V_0(N) \to V > 0$, $\mu$-STSARE solution $V = \mathcal{R}(V)$,
-      closed-loop mean-square exponential stability via Theorem 1, and telescoping
-      infinite-horizon cost $\mathbb{E}[J_\infty(x_0, Kx)] = x_0^T V x_0$), the linearly
-      perturbed Riccati equation equivalence, and the Section 5 weight matrices.
+      finite-horizon Bellman optimality over all admissible causal control policies
+      (Section 3), static feedback stabilizability (Definition 2), Loewner monotonicity
+      and continuity of the Riccati operator, the closed-loop Lyapunov identity (eq. 6),
+      Theorem 3 in full (automatic boundedness from stabilizability, convergence
+      $V_0(N) \to V > 0$, $\mu$-STSARE solution $V = \mathcal{R}(V)$, closed-loop
+      mean-square exponential stability via Theorem 1, and global infinite-horizon
+      optimality over all causal policies with optimal cost $x_0^T V x_0$), the linearly
+      perturbed Riccati equation equivalence, and full verification of the Section 5
+      $\mathrm{Exp}(5)$ worked example.
     notes: >
-      Verified cleanly with 0 sorrys and standard axioms only across three dedicated modules
+      All main theorems and the Section 5 $\mathrm{Exp}(5)$ worked example are verified
+      cleanly with 0 sorrys and standard axioms only across three dedicated modules
       (StochTimeScale/Chapter4Riccati.lean, Chapter4InfiniteHorizon.lean, IFAC2017.lean;
-      1,535 lines built on TimeScales v0.5.0, audited via scripts/audit_axioms.lean and
-      included in the interactive blueprint). Formalization surfaced and resolved three
-      subtleties/printed errata in the 2017 preprint: (1) Theorem 3(3) and p. 15429 omitted
-      the leading minus sign on the optimal feedback gain $K$ (which is present in eq. (5)
-      and Section 5 and required for eq. (6)); (2) the linearly perturbed Riccati equation
-      on p. 15430 omitted $\mathbb{E}[\mu]$ on $Q$ and $R$ and printed $+$ instead of $-$
-      before the Schur-complement term; and (3) $R > 0$ (with $\mathbb{E}[\mu] > 0$) ensures
-      invertibility of $S(V) = \mathbb{E}[\mu] R + \mathbb{E}[(\mu\mathcal{B}(\mu))^T V
-      (\mu\mathcal{B}(\mu))]$ for all $V \ge 0$, including $V_N = Q^f = 0$.
+      3,992 lines built on TimeScales v0.5.0, 30 IFAC 2017 declarations audited via
+      scripts/audit_axioms.lean and included in the interactive blueprint). Formalization
+      surfaced and resolved three subtleties/printed errata in the 2017 preprint: (1)
+      Theorem 3(3) and p. 15429 omitted the leading minus sign on the optimal feedback
+      gain $K$ (which is present in eq. (5) and Section 5 and required for eq. (6)); (2)
+      the linearly perturbed Riccati equation on p. 15430 omitted $\mathbb{E}[\mu]$ on
+      $Q$ and $R$ and printed $+$ instead of $-$ before the Schur-complement term; and
+      (3) $R > 0$ (with $\mathbb{E}[\mu] > 0$) ensures invertibility of $S(V) =
+      \mathbb{E}[\mu] R + \mathbb{E}[(\mu\mathcal{B}(\mu))^T V (\mu\mathcal{B}(\mu))]$
+      for all $V \ge 0$, including $V_N = Q^f = 0$. For the Section 5 $\mathrm{Exp}(5)$
+      example, stabilizability is certified directly via Theorem 1 using a rational
+      feedback gain $K_0$ and diagonal Lyapunov matrix $P_0 = \operatorname{diag}(1, 4)$,
+      yielding exact existence of a positive-definite $\mu$-STSARE solution and an optimal
+      mean-square exponentially stabilizing regulator.
     bibtex: |
       @inproceedings{poulsen2017optimal,
         author    = {Poulsen, Dylan R. and Davis, John M. and Gravagne, Ian A.},
