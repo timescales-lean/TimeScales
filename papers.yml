@@ -136,7 +136,7 @@ papers:
     status: verified
     paper_url: "https://doi.org/10.1016/j.nahs.2018.08.001"
     repo_url: "https://github.com/drspoulsen/stochastic-timescales-lean"
-    commit: "a001bb8e28862f57a626c0cf55548c1fd42cd1f8"
+    commit: "4a289336bcf78c2a4f9b281280b4a72dec3b06e7"
     blueprint_url: "https://dylanpoulsen.com/stochastic-timescales-lean/blueprint/"
     docs_url: "https://dylanpoulsen.com/stochastic-timescales-lean/docs/"
     doi: "10.5281/zenodo.PENDING"
@@ -159,9 +159,9 @@ papers:
       (Section 5, Corollaries 3–4).
     notes: >
       All numbered theorems, lemmas, corollaries, and both Section 3.1 worked examples are
-      verified cleanly with 0 sorrys and standard axioms only (12,867 lines across 16 Lean
-      modules built on TimeScales v0.5.0; 56 main declarations audited via
-      scripts/audit_axioms.lean and 92 blueprint declarations checked). Formalization surfaced
+      verified cleanly with 0 sorrys and standard axioms only (13,190 lines across 16 Lean
+      modules built on TimeScales v0.5.0; 59 main declarations audited via
+      scripts/audit_axioms.lean and 95 blueprint declarations checked). Formalization surfaced
       and resolved two printed errata in the 2019 paper: (1) Lemma 2's general quadratic-form
       identity requires $\operatorname{Cov}(u, v)^T$ rather than $\operatorname{Cov}(u, v)$
       (agreeing in the symmetric / $u = v$ case used downstream); and (2) Section 5
@@ -171,8 +171,12 @@ papers:
       existential stabilization forms). Notable formalization details: Abou-Kandil Theorem
       6.8.1 is proved self-contained rather than axiomatized, Lemma 3 includes an explicit a.e.
       nonvanishing guard $1 + z\mu \neq 0$ for Mathlib's $\log 0 = 0$ convention, and Lemma 4
-      currently formalizes the origin curvature $\mathbb{E}[\mu^2]/\mathbb{E}[\mu]$ under
-      bounded support $0 \le \mu \le M$ a.e.
+      is proved both under bounded support $0 \le \mu \le M$ a.e. and in a refined
+      finite-second-moment form requiring only $\mu \ge 0$ a.e., $\mathbb{E}[\mu^2] < \infty$,
+      and $\mathbb{E}[\mu] > 0$ (using the right-hand derivative $g_x^+(0, 0)$ in general, or
+      two-sided $g_x(0, 0)$ whenever differentiable at $0$), which applies directly to the
+      unbounded $\mathrm{Exp}(1/2)$ example.
+>>>>>>> 0fc82dd (Update AFTS-2026-003 with refined finite-second-moment Lemma 4)
     bibtex: |
       @article{poulsen2019mean,
         author  = {Poulsen, Dylan and Davis, John M. and Gravagne, Ian A.},
