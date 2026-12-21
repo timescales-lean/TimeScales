@@ -257,6 +257,7 @@ papers:
       - "Nick Wintz"
     venue: "Nonlinear Analysis: Hybrid Systems, Vol. 33, pp. 151–161"
     year: 2019
+    posted: "2026-12-21"
     status: verified
     paper_url: "https://doi.org/10.1016/j.nahs.2019.02.008"
     repo_url: "https://github.com/drspoulsen/kalman-timescales-lean"
