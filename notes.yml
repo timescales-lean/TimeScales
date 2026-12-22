@@ -28,7 +28,7 @@ notes:
     year: 2026
     posted: "2026-12-10"
     status: verified
-    repo_url: "https://github.com/texasautiger/lean-reid-roundabout"
+    repo_url: "https://github.com/John-M-Davis-Baylor/lean-reid-roundabout"
     commit: "32550bb6b289af889c7844216e1d1e8b1744959d"
     pdf_path: "paper/reid-roundabout-note.pdf"
     doi: "10.5281/zenodo.25072307"
@@ -68,7 +68,7 @@ notes:
     year: 2026
     posted: "2026-12-10"
     status: verified
-    repo_url: "https://github.com/texasautiger/backward-jumps-822"
+    repo_url: "https://github.com/John-M-Davis-Baylor/backward-jumps-822"
     commit: "87b57b978c8906ef7559830f5b1bb355f900606e"
     pdf_path: "paper/backward-jumps-822.pdf"
     doi: "10.5281/zenodo.25079934"
@@ -99,7 +99,7 @@ notes:
     year: 2026
     posted: "2026-12-10"
     status: verified
-    repo_url: "https://github.com/texasautiger/upper-lower-solutions-654"
+    repo_url: "https://github.com/John-M-Davis-Baylor/upper-lower-solutions-654"
     commit: "7bd138489dd90333b7bbd32f72a0a0209a8aef5b"
     pdf_path: "paper/upper-lower-solutions.pdf"
     doi: "10.5281/zenodo.25079938"
@@ -133,7 +133,7 @@ notes:
     year: 2026
     posted: "2026-12-11"
     status: verified
-    repo_url: "https://github.com/texasautiger/jump-multiplier-criterion"
+    repo_url: "https://github.com/John-M-Davis-Baylor/jump-multiplier-criterion"
     commit: "78f183c48c7998b65d6c9c5c36c51ae95e3ce53b"
     pdf_path: "paper/jump-multiplier-criterion.pdf"
     doi: "10.5281/zenodo.25093936"
@@ -163,7 +163,7 @@ notes:
     year: 2026
     posted: "2026-12-11"
     status: verified
-    repo_url: "https://github.com/texasautiger/nondecreasing-dirichlet-657"
+    repo_url: "https://github.com/John-M-Davis-Baylor/nondecreasing-dirichlet-657"
     commit: "f5865bd37d75b0d65c0d4d5308f4280a78ace584"
     pdf_path: "paper/nondecreasing-dirichlet-657.pdf"
     doi: "10.5281/zenodo.25094128"
@@ -197,7 +197,7 @@ notes:
     year: 2026
     posted: "2026-12-11"
     status: verified
-    repo_url: "https://github.com/texasautiger/barrier-contact-659"
+    repo_url: "https://github.com/John-M-Davis-Baylor/barrier-contact-659"
     commit: "542295a979fb930d331e8eec14e7de176cd5fd12"
     pdf_path: "paper/barrier-contact.pdf"
     doi: "10.5281/zenodo.25102268"
@@ -230,7 +230,7 @@ notes:
     year: 2026
     posted: "2026-12-11"
     status: verified
-    repo_url: "https://github.com/texasautiger/terminal-jump-34"
+    repo_url: "https://github.com/John-M-Davis-Baylor/terminal-jump-34"
     commit: "a50c9948daeb7014594b91fef8e0b724325ef24d"
     pdf_path: "paper/initial-data-terminal-jump.pdf"
     doi: "10.5281/zenodo.25105463"
@@ -263,7 +263,7 @@ notes:
     year: 2026
     posted: "2026-12-11"
     status: verified
-    repo_url: "https://github.com/texasautiger/green-sign-480"
+    repo_url: "https://github.com/John-M-Davis-Baylor/green-sign-480"
     commit: "180b0a08bc42e9c187b023bb7d49409ade1b030c"
     pdf_path: "paper/green-sign-480.pdf"
     doi: "10.5281/zenodo.25107927"
@@ -295,7 +295,7 @@ notes:
     year: 2026
     posted: "2026-12-11"
     status: verified
-    repo_url: "https://github.com/texasautiger/jacobi-endpoint-557"
+    repo_url: "https://github.com/John-M-Davis-Baylor/jacobi-endpoint-557"
     commit: "266c866ef8319d92955006d58f20f54aa3d8c68a"
     pdf_path: "paper/jacobi-endpoint-557.pdf"
     doi: "10.5281/zenodo.25108813"
@@ -329,7 +329,7 @@ notes:
     year: 2026
     posted: "2026-12-12"
     status: verified
-    repo_url: "https://github.com/texasautiger/endpoint-spectrum-4100"
+    repo_url: "https://github.com/John-M-Davis-Baylor/endpoint-spectrum-4100"
     commit: "758dbb304de9abd4c1e84cf2daddda37459c0ed3"
     pdf_path: "paper/characteristic-limit-4100.pdf"
     doi: "10.5281/zenodo.25131578"
@@ -363,7 +363,7 @@ notes:
     year: 2026
     posted: "2026-12-12"
     status: verified
-    repo_url: "https://github.com/texasautiger/reciprocal-regularity-45"
+    repo_url: "https://github.com/John-M-Davis-Baylor/reciprocal-regularity-45"
     commit: "adc5e8c136481461c63355e758bae8ab4ba944f3"
     pdf_path: "paper/reciprocal-regularity-45.pdf"
     doi: "10.5281/zenodo.25144358"

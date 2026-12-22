@@ -48,15 +48,15 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 | `TimeScales/SelfAdjoint/` | §4.1–4.5 | Self-adjoint equations, oscillation, boundary value problems and Sturm–Liouville eigenvalues |
 | `TimeScales/Systems/` | §5.1–5.5 | Linear systems, matrix exponentials, self-adjoint systems, asymptotics, and higher-order equations |
 | `TimeScales/Inequalities/` | §6.1–6.6 | Comparison theorems, Bernoulli and Bihari inequalities, Hölder, Cauchy–Schwarz, Minkowski and Jensen inequalities, Opial and Wirtinger inequalities, Lyapunov's inequality (scalar and for linear Hamiltonian systems), upper and lower solutions and uniqueness for boundary value problems. Not formalized: Theorem 6.47 and the Schauder-based existence results of §6.6 |
-| `TimeScales/Symplectic/` | §7.1–7.3 | Symplectic and Hamiltonian matrices and systems, Wronskian identity, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points, transformations, reduction of order, and trigonometric systems. Reid's roundabout Theorem 7.43, stated without proof in the book, is formalized separately in [`texasautiger/lean-reid-roundabout`](https://github.com/texasautiger/lean-reid-roundabout) |
+| `TimeScales/Symplectic/` | §7.1–7.3 | Symplectic and Hamiltonian matrices and systems, Wronskian identity, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points, transformations, reduction of order, and trigonometric systems. Reid's roundabout Theorem 7.43, stated without proof in the book, is formalized separately in [`John-M-Davis-Baylor/lean-reid-roundabout`](https://github.com/John-M-Davis-Baylor/lean-reid-roundabout) |
 | `TimeScales/Extensions/` | §8.1–8.4 | Measure chains and their derivative (every time scale is a measure chain; Pospíšil's lexicographic chain); pre-differentiability, the mean value theorem and Theorem 8.12 on measure chains; local existence and uniqueness for `x^Δ = f(t, x)` by Picard iteration, regressivity and global uniqueness, maximal solutions and global existence under linear growth; alpha derivatives on generalized time scales; nabla derivative, ld-continuity and nabla integral via the dual time scale `-T`; mixed Leibniz rules; Cauchy functions and variation of constants for `[p x^Δ]^∇ + q x = h` |
 | `TimeScales/Nabla/` | *Advances in Dynamic Equations on Time Scales* (2003), Ch. 3, §§2–11 | Nabla calculus via duality with `-T`: `∇`-derivative, ld-continuity, `∇`-integral, `ν`-regressive group, nabla exponential `ê_p`, first and second order linear equations, Abel's theorem, nabla hyperbolic/trigonometric functions, reduction of order, the nabla Riccati equation, `ν`-regressive matrices, nabla matrix exponential, Liouville's formula, generalized polynomials `ĥ_k` |
 
 The Chapter 3–6 formalizations and blueprint prose were contributed by John M. Davis
-([@texasautiger](https://github.com/texasautiger)). Chapters 3–5 were adapted from
-[`BP-Ch3-lean` at `33c943b`](https://github.com/texasautiger/BP-Ch3-lean/tree/33c943bf023aa3bede5d2c5c8134974e73c929a9),
-[`BP-Ch4-lean` at `5e074cf`](https://github.com/texasautiger/BP-Ch4-lean/tree/5e074cfd10bfbafde3b8eb17cd8ce1e930919dcd)
-and [`BP-Ch5-lean` at `1a6c147`](https://github.com/texasautiger/BP-Ch5-lean/tree/1a6c147b9a9e48828603bbdd232b1a80e0f40235);
+([@John-M-Davis-Baylor](https://github.com/John-M-Davis-Baylor)). Chapters 3–5 were adapted from
+[`BP-Ch3-lean` at `33c943b`](https://github.com/John-M-Davis-Baylor/BP-Ch3-lean/tree/33c943bf023aa3bede5d2c5c8134974e73c929a9),
+[`BP-Ch4-lean` at `5e074cf`](https://github.com/John-M-Davis-Baylor/BP-Ch4-lean/tree/5e074cfd10bfbafde3b8eb17cd8ce1e930919dcd)
+and [`BP-Ch5-lean` at `1a6c147`](https://github.com/John-M-Davis-Baylor/BP-Ch5-lean/tree/1a6c147b9a9e48828603bbdd232b1a80e0f40235);
 Chapter 6 was developed directly in this repository, as were Chapters 7 and 8
 (`TimeScales/Symplectic/`, `TimeScales/Extensions/`).
 See [formalization notes](FORMALIZATION_NOTES.md) for corrections, assumptions, and omissions;
