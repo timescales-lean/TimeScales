@@ -172,7 +172,7 @@ BP_MODULES = [
     (
         "TimeScales/Symplectic/",
         "§7.1–7.3",
-        "Symplectic and Hamiltonian matrices and systems, Wronskian identity, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points and disconjugacy, the quadratic functional, transformations, reduction of order and trigonometric systems. Reid's roundabout Thm. 7.43 (stated without proof in the book) is formalized separately in texasautiger/lean-reid-roundabout",
+        "Symplectic and Hamiltonian matrices and systems, Wronskian identity, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points and disconjugacy, the quadratic functional, transformations, reduction of order and trigonometric systems. Reid's roundabout Thm. 7.43 (stated without proof in the book) is formalized separately in John-M-Davis-Baylor/lean-reid-roundabout",
         "ch07_symplectic",
     ),
     (

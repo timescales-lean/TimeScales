@@ -1,6 +1,6 @@
 # Formalization notes: Chapters 3–4
 
-These notes are adapted from the Chapter 3 and Chapter 4 formalizations by John M. Davis ([@texasautiger](https://github.com/texasautiger)); see the source links in the README.
+These notes are adapted from the Chapter 3 and Chapter 4 formalizations by John M. Davis ([@John-M-Davis-Baylor](https://github.com/John-M-Davis-Baylor)); see the source links in the README.
 
 # Formalization notes
 
@@ -507,7 +507,7 @@ formalized). Exercise 4.10 and Example 4.11 (item 5).
 
 ## Chapter 5 — Formalization notes
 
-Adapted from John M. Davis ([@texasautiger](https://github.com/texasautiger)), pinned at [`BP-Ch5-lean` commit `1a6c147`](https://github.com/texasautiger/BP-Ch5-lean/tree/1a6c147b9a9e48828603bbdd232b1a80e0f40235).
+Adapted from John M. Davis ([@John-M-Davis-Baylor](https://github.com/John-M-Davis-Baylor)), pinned at [`BP-Ch5-lean` commit `1a6c147`](https://github.com/John-M-Davis-Baylor/BP-Ch5-lean/tree/1a6c147b9a9e48828603bbdd232b1a80e0f40235).
 
 Places where the Lean statements deliberately differ from, or had to be reconstructed for,
 the text of Bohner & Peterson, *Dynamic Equations on Time Scales* (2001), Chapter 5.
