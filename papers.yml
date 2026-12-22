@@ -323,3 +323,71 @@ papers:
         pages   = {151--161},
         doi     = {10.1016/j.nahs.2019.02.008}
       }
+
+  - id: AFTS-2026-006
+    title: "The Laplace Transform on Time Scales Revisited"
+    authors:
+      - "John M. Davis"
+      - "Ian A. Gravagne"
+      - "Billy J. Jackson"
+      - "Robert J. Marks II"
+      - "Alice A. Ramos"
+    venue: "Journal of Mathematical Analysis and Applications, Vol. 332, pp. 1291–1307"
+    year: 2007
+    status: verified
+    paper_url: "https://doi.org/10.1016/j.jmaa.2006.10.089"
+    repo_url: "https://github.com/John-M-Davis-Baylor/laplace-timescales-lean"
+    commit: "f80244e3b78e065294baedcde5ff6c8df1e6f187"
+    blueprint_url: "https://john-m-davis-baylor.github.io/laplace-timescales-lean/blueprint/"
+    docs_url: "https://john-m-davis-baylor.github.io/laplace-timescales-lean/docs/"
+    doi: "10.5281/zenodo.PENDING"
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.5.0"
+    summary: >
+      Lean 4 formalization of the corrected numbered results of Davis, Gravagne, Jackson,
+      Marks & Ramos (2007) on time scales with $0 < \mu_{\min} \le \mu(t) \le \mu_{\max}$:
+      absolute convergence of the Laplace transform on the region $D$ (Lemma 1.1, Theorem 1.1),
+      analyticity, the derivative formula, bounds and decay (Theorem 1.2), initial and final
+      values (Theorem 1.3), inversion of strictly proper rational transforms by residues
+      (Theorem 1.4), uniqueness (Theorem 1.5), Examples 1.1–1.4 (monomials, sine shadow,
+      matrix exponential, Hilger pulse), the $\Delta$-measure decomposition, delays and the
+      convolution theorem with commutativity and associativity (Definitions 2.1–2.2,
+      Theorem 2.1, Examples 2.1–2.3), the Dirac functional as convolution identity and its
+      weak derivative (Section 3), Figures 3 and 4 as commutative diagrams of bijections on
+      explicit classes, and the Green function of the self-adjoint boundary value problem
+      with impulse forcing and prescribed boundary data (Section 4).
+    notes: >
+      The corrected numbered results and examples are verified with 0 sorrys and standard
+      axioms only (6,497 lines across 39 Lean modules built on TimeScales v0.5.0; 159 declarations
+      audited via scripts/audit_axioms.lean and 79 blueprint declarations checked). The published
+      article is not reproduced; all corrections are listed in notes/corrections.md.
+      Formalization surfaced and resolved the following: (1) the region $D$ must be defined by
+      the strict inequality at $\mu_{\min}$, since strictness at each point alone allows
+      divergence; (2) in Theorem 1.2(2) the transform is bounded on regions separated from the
+      edge of $D$ but not on all of $D$ (on $\mathbb{Z}$, $f(t) = 2^t$ has
+      $F(z) = 1/(z-1)$); (3) Theorem 1.4 holds for strictly proper rational $F$ with all poles
+      $z_i$ regressive and $c \ge 1 + |z_i|$, with counterexamples otherwise, and Figure 3
+      needs a fixed delay $\tau$ because $e_{\ominus z}(\tau,0)$ is itself rational;
+      (4) the delayed function in Definitions 2.1–2.2 and Theorem 2.1 needs such a transform,
+      since the finite residue sum is empty for $f(t) = 1/t!$ on $\mathbb{Z}$, and its growth
+      constant must be chosen for the poles; (5) the coefficients of $\cos_\alpha$ and
+      $\sin_\alpha$ in Example 2.3 are corrected (at $\alpha = \beta = 1$, $t = 0$ the printed
+      value is $1/2$ but the convolution is $0$); (6) $\delta_a$ acts on the test function $g$
+      rather than $g^\sigma$, the transform of $\delta_0^\Delta$ is $z/(1+\mu(0)z)$ rather than
+      $z$, and Figure 4 is stated for $a\delta_0 + f$; and (7) in Section 4 the solution needs
+      the boundary terms $-[A\,p(a)\psi(t) + B\,p(\sigma(b))\varphi(t)]/c$, and the impulse is
+      the unit-area Hilger pulse at $s$. The proofs of Theorems 1.1, 1.3, 1.4, 1.5 and 2.1
+      were also repaired.
+    bibtex: |
+      @article{davis2007laplace,
+        author  = {Davis, John M. and Gravagne, Ian A. and Jackson, Billy J. and Marks II, Robert J. and Ramos, Alice A.},
+        title   = {The {L}aplace transform on time scales revisited},
+        journal = {Journal of Mathematical Analysis and Applications},
+        year    = {2007},
+        volume  = {332},
+        number  = {2},
+        pages   = {1291--1307},
+        doi     = {10.1016/j.jmaa.2006.10.089}
+      }
