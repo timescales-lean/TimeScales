@@ -434,11 +434,14 @@ notes:
     kind: extension
     bp_reference: "Chapter 6, Theorem 6.38 and Example 6.39(ii)"
     year: 2026
+    posted: "2026-12-23"
     status: verified
     repo_url: "https://github.com/John-M-Davis-Baylor/discrete-lyapunov"
     commit: "21dc0c5c11ff2724c0bb5442800e7afa8f8fd43e"
     pdf_path: "paper/note.pdf"
-    doi: pending
+    doi: "10.5281/zenodo.25582437"
+    zenodo_id: 25582437
+    doi_commit: "21dc0c5c11ff2724c0bb5442800e7afa8f8fd43e"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
