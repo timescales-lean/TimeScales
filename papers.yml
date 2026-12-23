@@ -425,13 +425,16 @@ papers:
       - "Dylan Poulsen"
     venue: "International Journal of Difference Equations, Vol. 15, No. 2, pp. 419–427"
     year: 2020
+    posted: "2026-12-23"
     status: verified
     paper_url: "https://campus.mst.edu/ijde/contents/v15n2p14.pdf"
     repo_url: "https://github.com/John-M-Davis-Baylor/hilger-polar-lean"
     commit: "008318e8fc65a94b3e1b176f35e54d826646b674"
     blueprint_url: "https://john-m-davis-baylor.github.io/hilger-polar-lean/blueprint/"
     docs_url: "https://john-m-davis-baylor.github.io/hilger-polar-lean/docs/"
-    doi: pending
+    doi: "10.5281/zenodo.25577368"
+    zenodo_id: 25577368
+    doi_commit: "008318e8fc65a94b3e1b176f35e54d826646b674"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
