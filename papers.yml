@@ -416,3 +416,63 @@ papers:
         pages   = {1291--1307},
         doi     = {10.1016/j.jmaa.2006.10.089}
       }
+
+  - id: AFTS-2026-007
+    title: "A Polar Representation of the Hilger Complex Plane"
+    authors:
+      - "Billy J. Jackson"
+      - "John M. Davis"
+      - "Dylan Poulsen"
+    venue: "International Journal of Difference Equations, Vol. 15, No. 2, pp. 419–427"
+    year: 2020
+    status: verified
+    paper_url: "https://campus.mst.edu/ijde/contents/v15n2p14.pdf"
+    repo_url: "https://github.com/John-M-Davis-Baylor/hilger-polar-lean"
+    commit: "008318e8fc65a94b3e1b176f35e54d826646b674"
+    blueprint_url: "https://john-m-davis-baylor.github.io/hilger-polar-lean/blueprint/"
+    docs_url: "https://john-m-davis-baylor.github.io/hilger-polar-lean/docs/"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.1.0"
+    summary: >
+      Lean 4 formalization of the polar representation
+      $z = -1/\mu + (R + 1/\mu)e^{i\omega\mu}$ of the level sets $\operatorname{Re}_\mu(z) = R$
+      in Hilger's complex plane (2.1), the shift identity
+      $e_z(\sigma(t), t_0) = (1 + \mu R)e^{i\omega\mu} e_z(t, t_0)$ (2.2), inversion of the
+      Laplace transform by a contour integral (2.3) and by a real integral (2.7) on discrete
+      time scales whose graininess has a positive lower bound, and the algebra and connectedness
+      of the region of convergence on $\mathbb{P}_{a,b}$ (Example 2.1).
+    notes: >
+      All 32 audited theorems are verified with 0 sorrys and standard axioms only (5 Lean
+      modules). The Hilger real and imaginary parts are reused from AFTS-2026-001. Formalization
+      surfaced and resolved the following: (1) the inversion argument uses a single graininess
+      $\mu$, but on a discrete $\mathbb{T}$ with nonconstant graininess the circle for $\mu(t)$
+      can miss a pole $-1/\mu(s)$ with $\mu(s) < \mu(t)$. We assume $0 \in \mathbb{T}$ and
+      $\mu \ge m > 0$, use the circle $\operatorname{Re}_m(z) = R$, which encloses every pole,
+      and take $f$ of exponential order $c$ with $0 \le c < R$. Then (2.3) holds, and (2.7) holds
+      with the extra factor $(1 + m z_p)/(1 + \mu(t) z_p)$, where $z_p$ is the point of the
+      circle; the factor is $1$ on $h\mathbb{Z}$, where (2.7) is as printed. (2) With the factor
+      $1/(2\pi i)$, (2.3) needs the counterclockwise orientation, which is that of the paper's
+      own parametrization; the text says clockwise. (3) For $x > t$, $e_z(t, \sigma(x))$ is not
+      analytic inside the contour. It has at least two poles there, counted with multiplicity,
+      and its integral is $0$ because the circle can be enlarged. (4) In Example 2.1 the
+      denominator $(1+bx)^2 + (1+by)^2$ must read $(1+bx)^2 + (by)^2 = |1+bz|^2$. (5) The region
+      of convergence $e^{2a(c-x)}(1+bc)^2 < |1+bz|^2$ in Example 2.1 is connected for all
+      $a, b > 0$ and $c > -1/b$; below the paper's threshold in $c$, its complement disconnects,
+      not the region itself. (6) In the solutions for $R$, $-bW_0(\pm\cdots)$ must read
+      $\pm bW_0(\pm\cdots)$. Not formalized here: item (6), the disconnection of the complement in
+      item (5), and the fact that the curve in Example 2.1 bounds the region of convergence,
+      which the paper takes from earlier work. Mathlib has no Lambert $W$, so the
+      parametrization of $R(\omega)$ and the threshold are stated through $v e^v = w$.
+    bibtex: |
+      @article{jackson2020polar,
+        author  = {Jackson, Billy J. and Davis, John M. and Poulsen, Dylan},
+        title   = {A Polar Representation of the {H}ilger Complex Plane},
+        journal = {International Journal of Difference Equations},
+        year    = {2020},
+        volume  = {15},
+        number  = {2},
+        pages   = {419--427}
+      }
