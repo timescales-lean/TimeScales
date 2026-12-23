@@ -480,6 +480,71 @@ papers:
         pages   = {419--427}
       }
 
+  - id: AFTS-2026-008
+    title: "Controllability, Observability, Realizability, and Stability of Dynamic Linear Systems"
+    authors:
+      - "John M. Davis"
+      - "Ian A. Gravagne"
+      - "Billy J. Jackson"
+      - "Robert J. Marks II"
+    venue: "Electronic Journal of Differential Equations, Vol. 2009, No. 37, pp. 1–32"
+    year: 2009
+    posted: "2026-12-23"
+    status: verified
+    paper_url: "https://ejde.math.txstate.edu/Volumes/2009/37/abstr.html"
+    repo_url: "https://github.com/John-M-Davis-Baylor/controllability-timescales-lean"
+    commit: "c3a1878134fe28458afe198a7534a941ced985d0"
+    blueprint_url: "https://john-m-davis-baylor.github.io/controllability-timescales-lean/blueprint/"
+    docs_url: "https://john-m-davis-baylor.github.io/controllability-timescales-lean/docs/"
+    doi: "10.5281/zenodo.25582172"
+    zenodo_id: 25582172
+    doi_commit: "c3a1878134fe28458afe198a7534a941ced985d0"
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.5.0"
+    summary: >
+      Lean 4 formalization of the corrected numbered results of Davis, Gravagne, Jackson and
+      Marks (2009) for regressive linear systems on time scales: the controllability and
+      observability Gramian conditions (Theorems 2.2, 3.2), the rank conditions for time
+      varying systems (Theorems 2.4, 3.4), the Kalman rank conditions, decompositions and
+      eigenvector tests for time invariant systems (Theorems 2.7, 2.9–2.11, 3.5, 3.7–3.9),
+      realizability and minimal realizations of weighting patterns and of transfer functions
+      (Theorems 4.2, 4.4–4.6), uniform exponential stability and its spectral
+      characterization (Theorems 5.2, 5.4), uniform BIBO stability and its equivalence with
+      exponential stability for controllable and observable time invariant systems (Theorems
+      5.6, 5.7, 5.12, 5.13), the transfer function characterization of BIBO stability
+      (Theorem 5.15), and Examples 2.8, 3.6, 4.3, 4.7, 5.8 and 5.14.
+    notes: >
+      The corrected numbered results and examples are verified with 0 sorrys and standard
+      axioms only (5,550 lines of Lean built on TimeScales v0.5.0; 81 declarations audited via
+      scripts/audit_axioms.lean and 71 blueprint declarations checked). The published article is
+      not reproduced; all corrections are listed in notes/corrections.md, and nine printed
+      statements are refuted by verified counterexamples. The main corrections: (1) the rank
+      conditions need enough points in the interval, $\sigma^q(t_c) < t_f$ in Theorems 2.4 and
+      3.4 and $\sigma^{n-1}(t_0) < t_f$ in Lemma 2.6 and Theorems 2.7 and 3.5; (2) in Theorem 4.2 the
+      factorization is $G(t,\sigma(s)) = H(t)F(s)$; (3) in Theorem 4.5 every pole $z$ must also
+      satisfy $1 + \mu(t)z \neq 0$, since $1/(z+1)$ has no regressive realization on
+      $\mathbb{Z}$; (4) in Theorem 5.2 the bound must be uniform in $t_0$; (5) in Theorem 5.4
+      the averages that define $\mathcal{S}(\mathbb{T})$ must be negative uniformly in $t_0$,
+      with a counterexample on a time scale with steps 1 and 2; (6) Theorem 5.12 holds for
+      inputs of two variables in place of shifts; and (7) Theorems 5.13 and 5.15 need the
+      uniform notion of BIBO stability. The proofs of Lemma 2.6 and Theorems 2.7, 5.4, 5.6 and
+      5.13 were also repaired. Not formalized: the shift and convolution defined through the
+      Laplace transform (Definitions 5.9–5.10), which enter only as a hypothesis of
+      theorem_5_12_sufficiency, and the explicit representation (5.1) of $e_A(t,0)$, which
+      the new proofs do not need.
+    bibtex: |
+      @article{davis2009controllability,
+        author  = {Davis, John M. and Gravagne, Ian A. and Jackson, Billy J. and Marks II, Robert J.},
+        title   = {Controllability, observability, realizability, and stability of dynamic linear systems},
+        journal = {Electronic Journal of Differential Equations},
+        year    = {2009},
+        volume  = {2009},
+        number  = {37},
+        pages   = {1--32}
+      }
+
   - id: AFTS-2026-009
     title: "Stability of Simultaneously Triangularizable Switched Systems on Hybrid Domains"
     authors:
