@@ -284,7 +284,9 @@ papers:
     commit: "8409970f9ebc363b0a45dae73029db379ef65949"
     blueprint_url: "https://dylanpoulsen.com/kalman-timescales-lean/blueprint/"
     docs_url: "https://dylanpoulsen.com/kalman-timescales-lean/docs/"
-    doi: "10.5281/zenodo.PENDING"
+    doi: "10.5281/zenodo.25572582"
+    zenodo_id: 25572582
+    doi_commit: "8409970f9ebc363b0a45dae73029db379ef65949"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
