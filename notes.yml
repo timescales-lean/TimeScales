@@ -426,3 +426,35 @@ notes:
       when every right-scattered point is left-dense. On [0,1] ∪ {2} it verifies
       failure of closure and the multiplier condition f(2) = f(1). All 23 audited
       declarations use only propext, Classical.choice, and Quot.sound.
+
+  - id: AFTS-N-2026-013
+    title: "Sharp concentration in the discrete Lyapunov inequality"
+    authors:
+      - "John M. Davis"
+    kind: extension
+    bp_reference: "Chapter 6, Theorem 6.38 and Example 6.39(ii)"
+    year: 2026
+    status: verified
+    repo_url: "https://github.com/John-M-Davis-Baylor/discrete-lyapunov"
+    commit: "21dc0c5c11ff2724c0bb5442800e7afa8f8fd43e"
+    pdf_path: "paper/note.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.5.0"
+    abstract: >
+      On an interval of N steps, the mass of a nonnegative potential away from
+      any absolute maximum of the solution is at most ⌈N/2⌉ times the excess
+      over the discrete Lyapunov bound. This coefficient is optimal for every
+      N ≥ 2. The estimate follows by separating the diagonal term in Cheng’s
+      Green matrix argument. For N ≥ 3, a tent with two adjacent maxima
+      attains the bound with positive excess.
+    notes: >
+      Lean verifies the estimate at every absolute maximum, including ties,
+      and proves optimality for each interval length. The sum includes the
+      terminal coefficient, which multiplies the zero boundary value. The
+      formalization characterizes equality in the original inequality and
+      proves that the sharp lower bound is an unattained infimum for strictly
+      positive potentials. All 51 audited declarations use only propext,
+      Classical.choice, and Quot.sound.
