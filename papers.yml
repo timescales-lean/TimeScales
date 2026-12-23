@@ -553,6 +553,7 @@ papers:
       - "Ian Gravagne"
     venue: "Electronic Journal of Differential Equations, Vol. 2014, No. 63, pp. 1–19"
     year: 2014
+    posted: "2026-12-23"
     status: verified
     paper_url: "https://ejde.math.txstate.edu/Volumes/2014/63/abstr.html"
     repo_url: "https://github.com/John-M-Davis-Baylor/switched-triangularizable-lean"
@@ -560,7 +561,9 @@ papers:
     blueprint_url: "https://john-m-davis-baylor.github.io/switched-triangularizable-lean/blueprint/"
     docs_url: "https://john-m-davis-baylor.github.io/switched-triangularizable-lean/docs/"
     corrected_paper_url: "https://doi.org/10.5281/zenodo.25576334"
-    doi: pending
+    doi: "10.5281/zenodo.25582389"
+    zenodo_id: 25582389
+    doi_commit: "30e7f1a872fcfb6d42c6e8a8fd3ac6c3a24a174d"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
