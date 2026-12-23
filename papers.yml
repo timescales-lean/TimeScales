@@ -35,7 +35,9 @@ papers:
     commit: "2fdcb266690a1ed45b3d084ed4ee8d7168af164b"
     blueprint_url: "https://dylanpoulsen.com/ergodic-plane-lean/blueprint/"
     docs_url: "https://dylanpoulsen.com/ergodic-plane-lean/docs/"
-    doi: "10.5281/zenodo.PENDING"
+    doi: "10.5281/zenodo.25571419"
+    zenodo_id: 25571419
+    doi_commit: "2fdcb266690a1ed45b3d084ed4ee8d7168af164b"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
@@ -94,7 +96,9 @@ papers:
     commit: "197e765ec4314aa639e1bbdda328cbd085fd5df2"
     blueprint_url: "https://dylanpoulsen.com/ues-geometry-lean/blueprint/"
     docs_url: "https://dylanpoulsen.com/ues-geometry-lean/docs/"
-    doi: "10.5281/zenodo.PENDING"
+    doi: "10.5281/zenodo.25571425"
+    zenodo_id: 25571425
+    doi_commit: "197e765ec4314aa639e1bbdda328cbd085fd5df2"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
@@ -214,7 +218,9 @@ papers:
     commit: "cc77c80c8c4f3a5f42289676d7285fd7ff1ffd42"
     blueprint_url: "https://dylanpoulsen.com/stochastic-timescales-lean/blueprint/"
     docs_url: "https://dylanpoulsen.com/stochastic-timescales-lean/docs/"
-    doi: "10.5281/zenodo.PENDING"
+    doi: "10.5281/zenodo.25571480"
+    zenodo_id: 25571480
+    doi_commit: "cc77c80c8c4f3a5f42289676d7285fd7ff1ffd42"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
@@ -353,7 +359,9 @@ papers:
     commit: "f80244e3b78e065294baedcde5ff6c8df1e6f187"
     blueprint_url: "https://john-m-davis-baylor.github.io/laplace-timescales-lean/blueprint/"
     docs_url: "https://john-m-davis-baylor.github.io/laplace-timescales-lean/docs/"
-    doi: "10.5281/zenodo.PENDING"
+    doi: "10.5281/zenodo.25571524"
+    zenodo_id: 25571524
+    doi_commit: "f80244e3b78e065294baedcde5ff6c8df1e6f187"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
