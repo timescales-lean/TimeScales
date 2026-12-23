@@ -479,3 +479,57 @@ papers:
         number  = {2},
         pages   = {419--427}
       }
+
+  - id: AFTS-2026-008
+    title: "Stability of Simultaneously Triangularizable Switched Systems on Hybrid Domains"
+    authors:
+      - "Geoffrey Eisenbarth"
+      - "John M. Davis"
+      - "Ian Gravagne"
+    venue: "Electronic Journal of Differential Equations, Vol. 2014, No. 63, pp. 1–19"
+    year: 2014
+    status: verified
+    paper_url: "https://ejde.math.txstate.edu/Volumes/2014/63/abstr.html"
+    repo_url: "https://github.com/John-M-Davis-Baylor/switched-triangularizable-lean"
+    commit: "30e7f1a872fcfb6d42c6e8a8fd3ac6c3a24a174d"
+    blueprint_url: "https://john-m-davis-baylor.github.io/switched-triangularizable-lean/blueprint/"
+    docs_url: "https://john-m-davis-baylor.github.io/switched-triangularizable-lean/docs/"
+    corrected_paper_url: "https://doi.org/10.5281/zenodo.25576334"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.5.0"
+    summary: >
+      Lean 4 formalization of the corrected main results of Eisenbarth, Davis & Gravagne (2014):
+      the common quadratic Lyapunov function $x^T U^* D U x$, with $D$ diagonal, for switched
+      systems $x^\Delta \in \{A_i x\}$ on a time scale whose matrices are simultaneously
+      triangularizable and Hilger; global uniform exponential stability under arbitrary switching
+      (Theorems 4.3 and 4.9, Corollaries 4.10 and 4.11, with Lie's theorem for solvable families);
+      constrained switching (Theorem 5.2, Corollary 5.3, Theorem 5.7); mutual deflatability
+      (Theorem 4.8); a corrected form of the quoted Theorem 2.9(2) on the region of exponential
+      stability; and Examples 4.12 and 5.4.
+    notes: >
+      The corrected results are verified with 0 sorrys and standard axioms only (4112 lines in
+      15 modules under SwitchedTri/ and the root file, built on TimeScales v0.5.0; 106 declarations audited via
+      scripts/audit_axioms.lean and 79 blueprint declarations checked). The published article is
+      not reproduced; all corrections are listed in notes/corrections.md. The main ones: (1) in
+      Theorems 4.3 and 4.9 the Hilger condition is assumed at an upper bound of the graininess,
+      which is the printed condition when the maximum is attained; (2) Corollary 4.11 needs a
+      compact family; (3) the complete version of Theorem 5.2 needs finitely many matrices that are
+      Hilger at distinct points; (4) Corollary 5.3 needs $g(\lambda,\mu(t))$ bounded away from
+      $0$; (5) the quoted Theorem 2.9(2) needs bounded graininess and
+      $\operatorname{spec}(A) \subset \mathcal{S}_{\mathbb{C}}(\mathbb{T})$, and $\gamma$ may
+      depend on $t_0$; and (6) Theorem 4.2 is for Hermitian matrices. Lean counterexamples show that
+      these changes are needed. Not formalized: the set $\mathcal{S}_{\mathbb{R}}(\mathbb{T})$ and
+      the quoted Theorem 2.9(1), and two quoted facts in Figure 3.
+    bibtex: |
+      @article{eisenbarth2014stability,
+        author  = {Eisenbarth, Geoffrey and Davis, John M. and Gravagne, Ian},
+        title   = {Stability of simultaneously triangularizable switched systems on hybrid domains},
+        journal = {Electronic Journal of Differential Equations},
+        year    = {2014},
+        volume  = {2014},
+        number  = {63},
+        pages   = {1--19}
+      }
