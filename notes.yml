@@ -397,11 +397,14 @@ notes:
     kind: extension
     bp_reference: "Chapter 1, Definition 1.27 and Theorems 1.16 and 1.20"
     year: 2026
+    posted: "2026-12-23"
     status: verified
     repo_url: "https://github.com/John-M-Davis-Baylor/crd-algebra"
     commit: "a7af0f6f28b533abdbf325e17b8f75bc0772cefd"
     pdf_path: "paper/note.pdf"
-    doi: pending
+    doi: "10.5281/zenodo.25572412"
+    zenodo_id: 25572412
+    doi_commit: "a7af0f6f28b533abdbf325e17b8f75bc0772cefd"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"

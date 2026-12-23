@@ -155,7 +155,9 @@ papers:
     commit: "4a289336bcf78c2a4f9b281280b4a72dec3b06e7"
     blueprint_url: "https://dylanpoulsen.com/stochastic-timescales-lean/blueprint/"
     docs_url: "https://dylanpoulsen.com/stochastic-timescales-lean/docs/"
-    doi: "10.5281/zenodo.PENDING"
+    doi: "10.5281/zenodo.25572292"
+    zenodo_id: 25572292
+    doi_commit: "4a289336bcf78c2a4f9b281280b4a72dec3b06e7"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
