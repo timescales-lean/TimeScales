@@ -22,6 +22,8 @@ on:
     paths:
       - "papers.yml"
       - "notes.yml"
+      - "scripts/mint_paper_doi.py"
+      - "scripts/mint_note_doi.py"
   workflow_dispatch:
     inputs:
       paper_id:

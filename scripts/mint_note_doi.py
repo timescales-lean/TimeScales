@@ -26,11 +26,13 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import html
+import http.client
 import json
 import os
 import pathlib
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from typing import Any
@@ -45,10 +47,21 @@ API = {
 }
 USER_AGENT = "AFTS-DOI-Bot/1.0 (+https://timescales.org)"
 SANDBOX_DOI_PREFIX = "10.5072/"  # DataCite test prefix used by sandbox.zenodo.org
+RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
+RETRY_DELAYS = (5, 15, 30, 60)
 
 
 # --------------------------------------------------------------------------------------------
 # HTTP helpers
+
+
+def _retry_delay(attempt: int, retry_after: str | None = None) -> float:
+    if retry_after:
+        try:
+            return max(1.0, min(120.0, float(retry_after)))
+        except ValueError:
+            pass
+    return float(RETRY_DELAYS[min(attempt - 1, len(RETRY_DELAYS) - 1)])
 
 
 def _request(
@@ -57,19 +70,43 @@ def _request(
     token: str | None = None,
     data: bytes | None = None,
     content_type: str | None = None,
+    *,
+    max_attempts: int = 5,
 ) -> Any:
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     if content_type:
         headers["Content-Type"] = content_type
-    req = urllib.request.Request(url, data=data, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            body = resp.read()
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", "replace")[:2000]
-        raise RuntimeError(f"{method} {url} failed with HTTP {exc.code}: {detail}") from exc
+    for attempt in range(1, max_attempts + 1):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                body = resp.read()
+            break
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")[:2000]
+            if exc.code in RETRYABLE_STATUSES and attempt < max_attempts:
+                delay = _retry_delay(attempt, exc.headers.get("Retry-After") if exc.headers else None)
+                print(
+                    f"Transient HTTP {exc.code} on {method} {url} "
+                    f"(attempt {attempt}/{max_attempts}); retrying in {delay:.0f}s...",
+                    file=sys.stderr,
+                )
+                time.sleep(delay)
+                continue
+            raise RuntimeError(f"{method} {url} failed with HTTP {exc.code}: {detail}") from exc
+        except (urllib.error.URLError, TimeoutError, http.client.HTTPException, OSError) as exc:
+            if attempt < max_attempts:
+                delay = _retry_delay(attempt)
+                print(
+                    f"Transient network error on {method} {url}: {exc} "
+                    f"(attempt {attempt}/{max_attempts}); retrying in {delay:.0f}s...",
+                    file=sys.stderr,
+                )
+                time.sleep(delay)
+                continue
+            raise RuntimeError(f"{method} {url} failed after {max_attempts} attempts: {exc}") from exc
     if not body:
         return None
     try:
@@ -188,15 +225,23 @@ def deposit(
     else:
         draft = api_json("POST", f"{api}/deposit/depositions", token, {})
 
-    bucket = draft["links"]["bucket"]
-    _request("PUT", f"{bucket}/{filename}", token, pdf, "application/octet-stream")
-    api_json(
-        "PUT",
-        f"{api}/deposit/depositions/{draft['id']}",
-        token,
-        {"metadata": build_metadata(entry, community)},
-    )
-    published = api_json("POST", f"{api}/deposit/depositions/{draft['id']}/actions/publish", token)
+    draft_id = int(draft["id"])
+    try:
+        bucket = draft["links"]["bucket"]
+        _request("PUT", f"{bucket}/{filename}", token, pdf, "application/octet-stream")
+        api_json(
+            "PUT",
+            f"{api}/deposit/depositions/{draft_id}",
+            token,
+            {"metadata": build_metadata(entry, community)},
+        )
+        published = api_json("POST", f"{api}/deposit/depositions/{draft_id}/actions/publish", token)
+    except Exception:
+        try:
+            _request("DELETE", f"{api}/deposit/depositions/{draft_id}", token, max_attempts=2)
+        except Exception:  # noqa: BLE001
+            pass
+        raise
     return str(published["doi"]), int(published["id"])
 
 
