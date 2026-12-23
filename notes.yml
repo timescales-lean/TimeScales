@@ -389,3 +389,37 @@ notes:
       existence from the AFTS theorem, and proves nonexistence in the printed domain.
       The paper gives an explicit solution for the second example. All eight audited
       declarations report only propext, Classical.choice, and Quot.sound.
+
+  - id: AFTS-N-2026-012
+    title: "When is C²_rd closed under multiplication?"
+    authors:
+      - "John M. Davis"
+    kind: extension
+    bp_reference: "Chapter 1, Definition 1.27 and Theorems 1.16 and 1.20"
+    year: 2026
+    status: verified
+    repo_url: "https://github.com/John-M-Davis-Baylor/crd-algebra"
+    commit: "a7af0f6f28b533abdbf325e17b8f75bc0772cefd"
+    pdf_path: "paper/note.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.5.0"
+    abstract: >
+      On an arbitrary time scale, C²_rd is closed under pointwise multiplication
+      if and only if it contains the square of the coordinate function. Equivalently,
+      the original graininess restricted to the first truncation must belong to
+      C¹_rd on that truncation. A function f in C²_rd is a multiplier if and only
+      if the function t ↦ t f(t) also belongs to C²_rd. When every right-scattered
+      point is left-dense, the multipliers are exactly the members of C²_rd that
+      take equal values at the two endpoints of each gap.
+    notes: >
+      Lean verifies the restriction lemma and the exact criterion for two factors.
+      Their product belongs to C²_rd precisely when the original graininess times
+      the two first delta derivatives belongs to C¹_rd on the first truncation.
+      The formalization proves the multiplier and algebra criteria, the necessary
+      vanishing condition at a left-dense, right-scattered point, and its sufficiency
+      when every right-scattered point is left-dense. On [0,1] ∪ {2} it verifies
+      failure of closure and the multiplier condition f(2) = f(1). All 23 audited
+      declarations use only propext, Classical.choice, and Quot.sound.
