@@ -4,8 +4,20 @@
 # the canonical `timescales-lean/TimeScales` library. Authors retain 100% copyright and
 # face zero publication embargo. See `policies.html` for full verification scope and terms.
 #
-# `posted` is the date (America/Chicago) an entry went live on AFTS. After a PR adding an entry
-# merges, .github/workflows/mint-note-doi.yml fills it in automatically; don't set it yourself.
+# Workflow:
+#   1. Open a PR adding an entry below with `doi: pending` (or supply your own existing DOI).
+#      The verification gate (.github/workflows/verify-submission.yml) builds the repository
+#      at `commit`, audits axioms, and checks `blueprint_url`.
+#   2. After the PR merges, .github/workflows/mint-note-doi.yml stamps `posted` (America/Chicago)
+#      and—for entries with a placeholder DOI (`pending`, `TBD`, `10.5281/zenodo.PENDING`) or an
+#      updated `commit` on an AFTS-managed record—archives the pinned GitHub commit tarball (plus
+#      `blueprint.pdf` if reachable and any opt-in `corrected_pdf_path`) on Zenodo and commits
+#      `doi`, `zenodo_id`, and `doi_commit` back to this file. Don't set `posted`, `zenodo_id`,
+#      or `doi_commit` yourself.
+#   3. Optional blue-text companions: use `corrected_paper_url` to link an author-hosted
+#      unformatted blue-text PDF (personal site / arXiv, no redistribution by AFTS), or
+#      `corrected_pdf_path` for an unformatted blue-text PDF / standalone errata companion you
+#      have rights to archive openly on Zenodo (never a publisher's typeset Version of Record).
 
 papers:
   - id: AFTS-2026-001

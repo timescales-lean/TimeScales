@@ -45,7 +45,7 @@ function computeExponential(kind, p, param) {
       jumps: [],
       points: [[0, 1]],
       mus: [],
-      formula: "e_p(t, 0) = exp(p · t)  (always positively regressive, μ ≡ 0)",
+      formula: "eₚ(t, 0) = exp(p · t)  (always positively regressive, μ ≡ 0)",
     };
   }
 
@@ -74,7 +74,7 @@ function computeExponential(kind, p, param) {
       jumps,
       points,
       mus: [h],
-      formula: `e_p(k·h, 0) = (1 + ${fmt(h)}·p)^k   [pole at p = ${fmt(-1 / h)}]`,
+      formula: `eₚ(k·h, 0) = (1 + ${fmt(h)}·p)^k   [pole at p = ${fmt(-1 / h)}]`,
     };
   }
 
@@ -105,7 +105,7 @@ function computeExponential(kind, p, param) {
       jumps,
       points,
       mus,
-      formula: `e_p(q^{n+1}, 1) = (1 + (q−1)q^n p)·e_p(q^n, 1)  with q = ${fmt(q)}`,
+      formula: `eₚ(qⁿ⁺¹, 1) = (1 + (q−1)qⁿ p)·eₚ(qⁿ, 1)  with q = ${fmt(q)}`,
     };
   }
 
@@ -140,7 +140,7 @@ function computeExponential(kind, p, param) {
       jumps,
       points,
       mus: [1],
-      formula: "ℙ_{1,1} = [0,1] ∪ [2,3] ∪ [4,5]: exp(p·Δt) on intervals, ×(1 + p) across jumps",
+      formula: "ℙ₁,₁ = [0,1] ∪ [2,3] ∪ [4,5]: exp(p·Δt) on intervals, ×(1 + p) across jumps",
     };
   }
 
@@ -167,7 +167,7 @@ function computeExponential(kind, p, param) {
     jumps,
     points,
     mus,
-    formula: "𝕋_{1,2}: alternating ×(1 + p) and ×(1 + 2p)  [poles at p = −0.5, −1]",
+    formula: "𝕋₁,₂: alternating ×(1 + p) and ×(1 + 2p)  [poles at p = −0.5, −1]",
   };
 }
 
@@ -200,6 +200,7 @@ export function initExpPlotter(container) {
   function syncParamControl() {
     if (state.kind === "hZ") {
       paramWrap.hidden = false;
+      paramInput.disabled = false;
       paramLabel.textContent = "Step size h";
       paramInput.min = "0.5";
       paramInput.max = "2.0";
@@ -208,6 +209,7 @@ export function initExpPlotter(container) {
       paramOut.textContent = fmt(state.h);
     } else if (state.kind === "qN") {
       paramWrap.hidden = false;
+      paramInput.disabled = false;
       paramLabel.textContent = "Ratio q";
       paramInput.min = "1.2";
       paramInput.max = "1.8";
@@ -216,6 +218,16 @@ export function initExpPlotter(container) {
       paramOut.textContent = fmt(state.q);
     } else {
       paramWrap.hidden = true;
+      paramInput.disabled = true;
+    }
+
+    for (const btn of presetBtns) {
+      const raw = btn.getAttribute("data-preset-p");
+      if (raw === "pole" || raw === "alt") {
+        const noPoles = state.kind === "reals";
+        btn.disabled = noPoles;
+        btn.title = noPoles ? "ℝ has μ ≡ 0 and no regressivity pole" : "";
+      }
     }
   }
 
@@ -379,10 +391,22 @@ export function initExpPlotter(container) {
       const raw = btn.getAttribute("data-preset-p");
       let val = parseFloat(raw);
       if (raw === "pole") {
-        val = state.kind === "hZ" ? -1 / state.h : state.kind === "T12" ? -0.5 : -1.0;
+        val =
+          state.kind === "hZ"
+            ? -1 / state.h
+            : state.kind === "qN"
+              ? -1 / (state.q - 1)
+              : state.kind === "T12"
+                ? -0.5
+                : -1.0;
         val = Math.max(-2, Math.min(2, val));
       } else if (raw === "alt") {
-        val = state.kind === "hZ" ? Math.max(-2, -1 / state.h - 0.55) : -1.5;
+        val =
+          state.kind === "hZ"
+            ? Math.max(-2, -1 / state.h - 0.55)
+            : state.kind === "qN"
+              ? Math.max(-2, -1 / (state.q - 1) - 0.35)
+              : -1.5;
       }
       state.p = Number(val.toFixed(2));
       pSlider.value = String(state.p);

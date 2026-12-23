@@ -19,6 +19,17 @@ in minutes.
    ```
 5. Enable **Settings → Pages → Source: GitHub Actions** so pushes automatically deploy your
    `/blueprint/` and `/docs/`.
-6. When ready to archive in the **Archive of Formalized Time Scales (AFTS)**, open a
+6. **Using an AI coding agent?** Open this repository in **Antigravity**, **Claude Code**
+   (optionally run `ln -s AGENTS.md CLAUDE.md`), or **OpenAI Codex** — the bundled
+   `AGENTS.md` gives the agent AFTS's exact build, reuse, and axiom-audit rules.
+7. **Optional blue-text corrected edition:** if formalization uncovered typos or missing
+   hypotheses, consider preparing an unformatted LaTeX edition with fixes marked in blue
+   (link an author-hosted copy via `corrected_paper_url` for subscription journals, or set
+   `corrected_pdf_path` to include an open-rights / standalone errata PDF in the Zenodo record;
+   never commit a publisher-typeset PDF).
+8. When ready to archive in the **Archive of Formalized Time Scales (AFTS)**, open a
    [Submission Issue](https://github.com/timescales-lean/TimeScales/issues/new?template=submit-paper.yml)
-   (or PR to `papers.yml`). You retain 100% copyright and face zero publication embargo.
+   (or PR adding an entry with `doi: pending` to `papers.yml`). After merge, AFTS automatically
+   deposits the pinned commit snapshot (plus `blueprint.pdf` if published) on Zenodo and writes
+   the permanent DOI back to `papers.yml` (or keeps an existing DOI you supply). You retain 100%
+   copyright and face zero publication embargo.

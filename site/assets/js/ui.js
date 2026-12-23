@@ -1,8 +1,11 @@
 /**
  * Shared portal UI behaviors:
  * - Responsive single-tree navigation (Popover on narrow, inline on wide)
+ * - Light / dark theme toggle synced with localStorage and prefers-color-scheme
+ * - Accessible tablists (keyboard + click) for onboarding guides
  * - Accessible copy-to-clipboard buttons using Invoker Commands + click fallback
  * - Dynamic range-slider progress variable for browsers without `accent-color`
+ * - KaTeX math auto-rendering
  */
 
 // Conditionally load Popover polyfill only when native support is missing
@@ -51,7 +54,87 @@ function initNavbar() {
   updateLayout();
 }
 
-// 2. Copy Buttons (Invoker Commands + Fallback + VoiceOver dedup)
+// 2. Theme Toggle (light / dark override with system default)
+function initThemeToggle() {
+  const btn = document.querySelector("[data-theme-toggle]");
+  if (!btn) return;
+  const root = document.documentElement;
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function effectiveTheme() {
+    if (root.dataset.theme === "dark" || root.dataset.theme === "light") {
+      return root.dataset.theme;
+    }
+    return mq.matches ? "dark" : "light";
+  }
+
+  function syncButton() {
+    const isDark = effectiveTheme() === "dark";
+    btn.textContent = isDark ? "☀" : "☾";
+    btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    btn.setAttribute("title", isDark ? "Switch to light theme" : "Switch to dark theme");
+  }
+
+  btn.addEventListener("click", () => {
+    const next = effectiveTheme() === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("afts-theme", next);
+    } catch {
+      // ignore storage failures in private browsing
+    }
+    syncButton();
+  });
+
+  mq.addEventListener("change", () => {
+    if (!root.dataset.theme) syncButton();
+  });
+
+  syncButton();
+}
+
+// 3. Accessible Tabs (for agent onboarding guides, etc.)
+function initTabs() {
+  for (const container of document.querySelectorAll("[data-tabs]")) {
+    const tabs = Array.from(container.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(container.querySelectorAll('[role="tabpanel"]'));
+    if (!tabs.length) continue;
+
+    function activate(tab, focus = false) {
+      const targetId = tab.getAttribute("aria-controls");
+      for (const t of tabs) {
+        const selected = t === tab;
+        t.setAttribute("aria-selected", selected ? "true" : "false");
+        t.tabIndex = selected ? 0 : -1;
+      }
+      for (const p of panels) {
+        p.hidden = p.id !== targetId;
+      }
+      if (focus) tab.focus();
+    }
+
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => activate(tab, false));
+      tab.addEventListener("keydown", (event) => {
+        const idx = tabs.indexOf(tab);
+        let nextIdx = -1;
+        if (event.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIdx = 0;
+        else if (event.key === "End") nextIdx = tabs.length - 1;
+        if (nextIdx >= 0) {
+          event.preventDefault();
+          activate(tabs[nextIdx], true);
+        }
+      });
+    }
+
+    const initial = tabs.find((t) => t.getAttribute("aria-selected") === "true") || tabs[0];
+    activate(initial, false);
+  }
+}
+
+// 4. Copy Buttons (Invoker Commands + Fallback + VoiceOver dedup)
 const copyTimers = new WeakMap();
 let lastAnnouncement = "";
 
@@ -117,7 +200,7 @@ function initCopyButtons() {
   }
 }
 
-// 3. Range slider fallback for browsers lacking accent-color
+// 5. Range slider fallback for browsers lacking accent-color
 function initRangeFallback() {
   if (CSS.supports("accent-color", "auto")) return;
   const sync = (el) => {
@@ -133,7 +216,7 @@ function initRangeFallback() {
   }
 }
 
-// 4. Math typesetting via KaTeX auto-render (with time-scales macros)
+// 6. Math typesetting via KaTeX auto-render (with time-scales macros)
 function initMath() {
   if (typeof window.renderMathInElement !== "function") return;
   window.renderMathInElement(document.body, {
@@ -159,6 +242,8 @@ function initMath() {
 
 document.addEventListener("DOMContentLoaded", () => {
   initNavbar();
+  initThemeToggle();
+  initTabs();
   initCopyButtons();
   initRangeFallback();
   initMath();

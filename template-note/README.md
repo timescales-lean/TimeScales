@@ -12,6 +12,7 @@ into it. Once verified, AFTS deposits the note's PDF on Zenodo and mints a citab
 |---|---|
 | `Note/` | Lean formalization (rename freely; update `lakefile.toml`) |
 | `scripts/audit_axioms.lean` | `#print axioms` for every main theorem |
+| `AGENTS.md` | Onboarding rules for coding agents (Antigravity, Claude Code, Codex) |
 | `paper/note.tex`, `paper/note.pdf` | The human-readable note (amsart). Commit the compiled PDF. |
 
 ## Quickstart

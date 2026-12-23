@@ -37,7 +37,7 @@ from typing import Any
 
 import yaml
 
-SITE_ARCHIVE_URL = "https://timescales.org/archive.html"
+SITE_ARCHIVE_URL = "https://timescales.org/tier3.html"
 BP_DOI = "10.1007/978-1-4612-0201-1"
 API = {
     "production": "https://zenodo.org/api",

@@ -118,7 +118,7 @@ function createScaleModel(kind, param) {
       cur *= q;
     }
     return {
-      label: `q^{ℕ₀} with q = ${fmt(q)} (shown on [0, 6])`,
+      label: `q^ℕ₀ with q = ${fmt(q)} (shown on [0, 6])`,
       domain: [0, 6],
       intervals: [],
       points: pts,
@@ -296,6 +296,7 @@ export function initJumpExplorer(container) {
   function syncParamControl() {
     if (state.kind === "hZ") {
       paramWrap.hidden = false;
+      paramInput.disabled = false;
       paramLabel.textContent = "Step size h";
       paramInput.min = "0.25";
       paramInput.max = "2.0";
@@ -304,6 +305,7 @@ export function initJumpExplorer(container) {
       paramOut.textContent = fmt(state.h);
     } else if (state.kind === "qN") {
       paramWrap.hidden = false;
+      paramInput.disabled = false;
       paramLabel.textContent = "Ratio q";
       paramInput.min = "1.15";
       paramInput.max = "2.2";
@@ -312,6 +314,7 @@ export function initJumpExplorer(container) {
       paramOut.textContent = fmt(state.q);
     } else {
       paramWrap.hidden = true;
+      paramInput.disabled = true;
     }
   }
 
@@ -444,10 +447,25 @@ export function initJumpExplorer(container) {
       );
     }
 
-    // Current point t
+    // Current point t (offset away from forward jump arc when σ(t) > t)
+    const hasForwardJump = info.sigma > info.t + 1e-6;
     svg.appendChild(svgEl("circle", { cx: xt, cy: yAxis, r: 8.5, class: "viz-marker-t" }));
+    let tLabelX = xt;
+    let tLabelY = yAxis - 18;
+    let tAnchor = "middle";
+    if (hasForwardJump) {
+      if (xt > padL + 65) {
+        tLabelX = xt - 14;
+        tLabelY = yAxis - 16;
+        tAnchor = "end";
+      } else {
+        tLabelX = xt;
+        tLabelY = yAxis + 48;
+        tAnchor = xt < padL + 22 ? "start" : "middle";
+      }
+    }
     svg.appendChild(
-      svgEl("text", { x: xt, y: yAxis - 18, "text-anchor": "middle", class: "viz-tag-t" }, `t = ${fmt(info.t)}`)
+      svgEl("text", { x: tLabelX, y: tLabelY, "text-anchor": tAnchor, class: "viz-tag-t" }, `t = ${fmt(info.t)}`)
     );
   }
 

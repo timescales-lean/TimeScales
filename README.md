@@ -18,7 +18,10 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
    (`template/`, `template-note/`), browser sandboxes (`examples/live/`), and static portal (`site/`).
 2. **Tier 2 — Individual Formalized Papers:** Independent, author-owned repositories importing
    `TimeScales` via Lake and publishing their own `leanblueprint` dependency graphs — with **zero
-   copyright claim** and **zero publication embargo**.
+   copyright claim** and **zero publication embargo**. After merge,
+   `.github/workflows/mint-note-doi.yml` archives the pinned GitHub commit snapshot (and
+   `blueprint.pdf` if reachable) on Zenodo and records the permanent DOI in `papers.yml`
+   (`scripts/mint_paper_doi.py`), unless the author already supplied a DOI.
 3. **Tier 3 — Verified Notes:** Short, author-owned repositories that fill a gap in Bohner & Peterson,
    correct existing material, or record a small extension, each with a human-readable PDF. They are
    listed in `notes.yml` and verified by the same CI gate. After merge,

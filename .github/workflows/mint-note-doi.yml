@@ -1,14 +1,17 @@
-name: Mint Zenodo DOIs for Tier 3 Notes
+name: Mint Zenodo DOIs & Record Posted Dates
 
 # After a papers.yml or notes.yml change lands on main:
 #   1. record the date each new entry was posted on AFTS (`posted:`, scripts/stamp_posted_dates.py);
-#   2. deposit the PDF of every note with `doi: pending` (or with a new pinned commit) on Zenodo,
-#      publish it, and record the DOI in notes.yml;
-# then commit both back to main and redeploy the site.
+#   2. deposit Tier 2 paper snapshots (pinned GitHub commit tarball + optional blueprint.pdf)
+#      for entries with a placeholder DOI (`pending`, `TBD`, `10.5281/zenodo.PENDING`) or a new
+#      pinned commit on an AFTS-managed record, and record the DOI in papers.yml;
+#   3. deposit the PDF of every Tier 3 note with `doi: pending` (or with a new pinned commit)
+#      on Zenodo, publish it, and record the DOI in notes.yml;
+# then commit changes back to main and redeploy the site.
 #
 # Repository settings used:
 #   secret   ZENODO_TOKEN      Zenodo token with scopes deposit:write and deposit:actions.
-#                              Without it this workflow does nothing.
+#                              Without it this workflow records posted dates and skips minting.
 #   variable ZENODO_ENV        Set to `production` to mint real DOIs on zenodo.org.
 #                              Unset (the default) uses sandbox.zenodo.org test DOIs.
 #   variable ZENODO_COMMUNITY  Optional Zenodo community identifier (e.g. `afts`).
@@ -21,8 +24,12 @@ on:
       - "notes.yml"
   workflow_dispatch:
     inputs:
+      paper_id:
+        description: "Only mint for this Tier 2 paper ID (e.g. AFTS-2026-001)"
+        required: false
+        default: ""
       note_id:
-        description: "Only mint for this note ID (e.g. AFTS-N-2026-001)"
+        description: "Only mint for this Tier 3 note ID (e.g. AFTS-N-2026-001)"
         required: false
         default: ""
       dry_run:
@@ -54,7 +61,22 @@ jobs:
         if: ${{ inputs.dry_run != true }}
         run: python3 scripts/stamp_posted_dates.py papers.yml notes.yml
 
-      - name: Deposit PDFs on Zenodo
+      - name: Deposit Tier 2 paper snapshots on Zenodo
+        if: ${{ !cancelled() && (inputs.note_id == '' || inputs.paper_id != '') }}
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          ZENODO_ENV: ${{ vars.ZENODO_ENV }}
+          ZENODO_COMMUNITY: ${{ vars.ZENODO_COMMUNITY }}
+          PAPER_ID: ${{ inputs.paper_id }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=""
+          if [ -n "$PAPER_ID" ]; then ARGS="$ARGS --paper-id $PAPER_ID"; fi
+          if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python3 scripts/mint_paper_doi.py --papers papers.yml $ARGS
+
+      - name: Deposit Tier 3 note PDFs on Zenodo
+        if: ${{ !cancelled() && (inputs.paper_id == '' || inputs.note_id != '') }}
         env:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
           ZENODO_ENV: ${{ vars.ZENODO_ENV }}
@@ -67,10 +89,10 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           python3 scripts/mint_note_doi.py --notes notes.yml $ARGS
 
-      # Runs even if minting failed, so that posted dates are still recorded.
+      # Runs even if minting failed for one entry, so posted dates and succeeded DOIs are preserved.
       - name: Commit posted dates and minted DOIs
         id: commit
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.dry_run != true }}
         run: |
           if git diff --quiet papers.yml notes.yml; then
             echo "Nothing to record."

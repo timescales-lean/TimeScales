@@ -21,9 +21,9 @@ body:
   - type: input
     id: authors
     attributes:
-      label: Authors
-      description: Comma-separated list of author names.
-      placeholder: "John M. Davis, Billy J. Jackson, Dylan Poulsen"
+      label: Authors (and ORCID iDs, optional)
+      description: Comma-separated list of author names. Add ORCID iDs in parentheses if you want them on the Zenodo record.
+      placeholder: "John M. Davis, Billy J. Jackson, Dylan Poulsen (0000-0002-1825-0097)"
     validations:
       required: true
 
@@ -71,10 +71,29 @@ body:
       required: true
 
   - type: input
+    id: corrected_paper_url
+    attributes:
+      label: Blue-Text Corrected Edition URL (Optional — Author-Hosted)
+      description: Recommended for subscription/embargoed journals. Link to an unformatted author-typeset PDF on your own website or arXiv with formalization-driven fixes highlighted in blue (AFTS links to it without redistributing the file).
+      placeholder: "https://yoursite.edu/papers/my-paper-blue-text.pdf"
+    validations:
+      required: false
+
+  - type: input
+    id: corrected_pdf_path
+    attributes:
+      label: Blue-Text PDF Path in Repository (Optional — Archived on Zenodo)
+      description: Optional repo path to an unformatted blue-text manuscript or standalone formalization-errata PDF to upload alongside the Zenodo snapshot. Use only for open-access papers, author-retained copyright, or standalone errata companions (never a publisher's typeset Version of Record).
+      placeholder: "notes/paper_corrected.pdf"
+    validations:
+      required: false
+
+  - type: input
     id: doi
     attributes:
       label: DOI / Zenodo Archive Identifier
-      placeholder: "10.5281/zenodo.XXXXXXX (or TBD)"
+      description: Leave as `pending` to have AFTS automatically archive the pinned commit snapshot (and `blueprint.pdf`, if published) on Zenodo and mint a permanent DOI after merge, or supply your own existing Zenodo DOI.
+      placeholder: "pending (or 10.5281/zenodo.XXXXXXX)"
     validations:
       required: false
 
@@ -118,5 +137,7 @@ body:
           required: true
         - label: I understand AFTS certifies only machine compilation at the pinned commit and does not constitute mathematical peer review or endorsement.
           required: true
-        - label: I confirm I retain 100% copyright and face zero embargo on publishing prose versions elsewhere, and I opt into listing this repository in AFTS.
+        - label: I confirm I retain 100% copyright and face zero embargo on publishing prose versions elsewhere, opt into listing this repository in AFTS, and (unless I supplied an existing DOI above) agree to AFTS archiving the pinned commit snapshot on Zenodo under the open license chosen above, listing the authors as creators.
+          required: true
+        - label: If I included a blue-text PDF in my repository (`corrected_pdf_path`), I confirm it is an unformatted author-typeset manuscript or standalone errata companion (not a publisher's Version of Record) and that I hold the rights to archive it openly on Zenodo.
           required: true

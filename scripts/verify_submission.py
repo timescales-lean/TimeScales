@@ -141,6 +141,21 @@ def validate_metadata(entry: dict[str, Any], registry: str = "papers") -> list[s
         val = str(entry.get(url_field, ""))
         if not val.startswith(("http://", "https://")):
             errors.append(f"Field `{url_field}` must be an HTTP(S) URL.")
+    if registry == "papers":
+        doi = str(entry.get("doi", "")).strip()
+        if doi.lower() not in {"pending", "tbd", "10.5281/zenodo.pending"} and not re.match(
+            r"^10\.\d{4,}/\S+$", doi
+        ):
+            errors.append(
+                "Field `doi` must be `pending` (minted after merge), `TBD`, or a valid DOI (`10.xxxx/...`)."
+            )
+        if entry.get("corrected_paper_url"):
+            curl = str(entry["corrected_paper_url"]).strip()
+            if not curl.startswith(("http://", "https://")):
+                errors.append("Field `corrected_paper_url` must be an HTTP(S) URL.")
+        if entry.get("corrected_pdf_path"):
+            if not str(entry["corrected_pdf_path"]).lower().endswith(".pdf"):
+                errors.append("Field `corrected_pdf_path` must name a `.pdf` file in the repository.")
     if registry == "notes":
         if entry.get("kind") not in NOTE_KINDS:
             errors.append(f"Field `kind` must be one of {sorted(NOTE_KINDS)}.")
@@ -333,6 +348,9 @@ def verify_entry(
         if registry == "notes":
             pdf_ok, pdf_msg = check_pdf(repo_dir, str(entry.get("pdf_path", "")))
             checks.append(("Human-Readable PDF", pdf_ok, pdf_msg))
+        if registry == "papers" and entry.get("corrected_pdf_path"):
+            cpdf_ok, cpdf_msg = check_pdf(repo_dir, str(entry["corrected_pdf_path"]))
+            checks.append(("Blue-Text Companion PDF", cpdf_ok, cpdf_msg))
         if registry == "notes" and not entry.get("blueprint_url"):
             pass
         elif skip_http:
@@ -340,6 +358,12 @@ def verify_entry(
         else:
             bp_ok, bp_msg = check_http_200(str(entry["blueprint_url"]))
             checks.append(("Blueprint URL Reachability", bp_ok, bp_msg))
+        if registry == "papers" and entry.get("corrected_paper_url"):
+            if skip_http:
+                checks.append(("Blue-Text Edition URL Reachability", True, "Skipped (`--skip-http`)."))
+            else:
+                cu_ok, cu_msg = check_http_200(str(entry["corrected_paper_url"]))
+                checks.append(("Blue-Text Edition URL Reachability", cu_ok, cu_msg))
     finally:
         if tmp_dir is not None:
             shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -373,6 +397,14 @@ def format_report(
         "standard axioms only) at the pinned commit. It does not constitute mathematical peer "
         "review or endorsement; compare the formal statements against the prose claims.*"
     )
+    if registry == "papers":
+        lines.append("")
+        lines.append(
+            "> *After this PR merges, for each entry with a placeholder DOI (`pending` / `TBD` / "
+            "`10.5281/zenodo.PENDING`), AFTS deposits the pinned GitHub commit archive (and "
+            "`blueprint.pdf`, if reachable) on Zenodo and writes the minted DOI back to `papers.yml`. "
+            "Author-supplied DOIs are left untouched.*"
+        )
     if registry == "notes":
         lines.append("")
         lines.append(
