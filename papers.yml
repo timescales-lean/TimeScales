@@ -489,13 +489,16 @@ papers:
       - "Robert J. Marks II"
     venue: "Electronic Journal of Differential Equations, Vol. 2009, No. 37, pp. 1–32"
     year: 2009
+    posted: "2026-12-23"
     status: verified
     paper_url: "https://ejde.math.txstate.edu/Volumes/2009/37/abstr.html"
     repo_url: "https://github.com/John-M-Davis-Baylor/controllability-timescales-lean"
     commit: "c3a1878134fe28458afe198a7534a941ced985d0"
     blueprint_url: "https://john-m-davis-baylor.github.io/controllability-timescales-lean/blueprint/"
     docs_url: "https://john-m-davis-baylor.github.io/controllability-timescales-lean/docs/"
-    doi: pending
+    doi: "10.5281/zenodo.25582172"
+    zenodo_id: 25582172
+    doi_commit: "c3a1878134fe28458afe198a7534a941ced985d0"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
