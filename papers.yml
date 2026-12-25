@@ -601,3 +601,75 @@ papers:
         number  = {63},
         pages   = {1--19}
       }
+
+  - id: AFTS-2026-010
+    title: "Mean Square Consensus of Double-Integrator Multi-Agent Systems under Intermittent Control: A Stochastic Time Scale Approach"
+    authors:
+      - "Dylan Poulsen"
+      - "Michael Defoort"
+      - "Mohamed Djemai"
+    venue: "Journal of the Franklin Institute, Vol. 356, No. 16, pp. 9076–9094"
+    year: 2019
+    status: verified
+    paper_url: "https://doi.org/10.1016/j.jfranklin.2019.07.011"
+    repo_url: "https://github.com/drspoulsen/consensus-timescales-lean"
+    commit: "1cf3b7da3d969671f33c162fcd12a014d6ca3ce8"
+    blueprint_url: "https://dylanpoulsen.com/consensus-timescales-lean/blueprint/"
+    docs_url: "https://dylanpoulsen.com/consensus-timescales-lean/docs/"
+    corrected_pdf_path: "notes/19_franklin_consensus_corrected.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.5.0"
+    summary: >
+      Complete Lean 4 formalization of leader–follower mean-square exponential consensus for
+      double-integrator multi-agent systems under stochastic intermittent communication
+      (Poulsen, Defoort & Djemai, 2019), reusing TimeScales v0.5.0 and
+      drspoulsen/stochastic-timescales-lean: directed graph Laplacian $L$, pinning matrix $M$,
+      and right-half-plane spectrum and nonsingularity of $H = L + M$ under a directed spanning
+      tree (Section 2); the mixed intermittent graininess law eq. (4), exact zero-order-hold
+      double-integrator discretization eq. (3) $\Rightarrow$ eq. (5), decentralized protocol
+      eq. (6), and Kronecker tracking-error dynamics eq. (7) (Section 3); Abou-Kandil Theorem 1,
+      Theorem 2 & Remark 4, pathwise time-scale product rule for $x(t) = e^{\alpha(t-t_0)}e(t)$
+      and decay-rate characterization Theorem 3, and Corollary 1 eq. (11) (Section 4); and
+      machine-verified certifications of both the Section 6 3-follower experiment ($K = (1, 1)$
+      at $\alpha = 0.4$ plus deterministic worst-case instability at $\mu_{\max} = 1.1$) and the
+      Section 5 9-follower simulation ($K = (1, 1)$ certified at $\alpha = 0.09$, refuted at
+      $\alpha = 0.10$, and repaired at $K = (1, 1.1)$ for $\alpha = 0.10$).
+    notes: >
+      All numbered definitions, remarks, theorems, Corollary 1, and both Section 5 and Section 6
+      worked multi-agent examples are verified cleanly with 0 sorrys and standard axioms only
+      (4,988 lines across 3 modules plus root file under ConsensusTimeScale/, built on
+      TimeScales v0.5.0 and stochastic-timescales-lean; 44 main declarations audited via
+      scripts/audit_axioms.lean and 90 blueprint declarations checked). All formalization-driven
+      clarifications and fixes are recorded in notes/corrections.md and highlighted in blue in the
+      unformatted companion notes/19_franklin_consensus_corrected.pdf. The main findings: (1) in
+      Section 5, for the exact 9-follower directed graph of Fig. 2 and eq. (4) intermittent
+      distribution ($h = 0.1$, $p = 5/6$, $g = \operatorname{Unif}\{0.2, \dots, 1.1\}$), the
+      directed 3-cycle $\{1, 2, 3\}$ has real eigenvalue $\lambda_0 \in (0.24512, 0.24513)$
+      solving $\lambda^3 - 4\lambda^2 + 5\lambda - 1 = 0$, giving an exact threshold at
+      $K = (1, 1)$ of $\alpha^* \approx 0.0952 < 0.10$ (matching Fig. 3 where $(1, 1)$ lies just
+      outside the $\alpha = 0.1$ contour, whereas p. 9086 states "at least $\alpha = 0.1$"): we
+      certify $K = (1, 1)$ at $\alpha = 0.09$, refute $\alpha = 0.10$ at $K = (1, 1)$ via a
+      rational Perron witness, and certify $K = (1, 1.1)$ at $\alpha = 0.10$; (2) in Section 6,
+      $K = (1, 1)$ at $\alpha = 0.40$ is confirmed exact ($\alpha^* \approx 0.4206$) alongside
+      deterministic instability at $\mu_{\max} = 1.1$ (eigenvalue
+      $(-141 - \sqrt{19481})/200 < -7/5$); and (3) minor clarifications/typos repaired across
+      Sections 2–6: looplessness ($a_{ii} = 0$), $\mu(t) > 0$ (not $\sigma(t) > 0$) and SLLN
+      unboundedness for discrete stochastic time scales, $\xi_{\mu(\tau)}$ (not $\xi_s$),
+      finite fourth moment $\mathbb{E}[\mu^4] < \infty$ and basis-summed $X(0) = I > 0$ in
+      Theorem 2 (replacing rank-1 $x_0 x_0^T$), $\mathbb{R}^{2N}$ and square-integrability of
+      $\mu\mathcal{T}(\mu, K; \alpha)$ in Theorem 3 / Corollary 1, and initial position indices
+      $x_{1,1}(0) = 2$, $x_{2,1}(0) = 1.5$ on p. 9091.
+    bibtex: |
+      @article{poulsen2019mean_consensus,
+        author  = {Poulsen, Dylan and Defoort, Michael and Djemai, Mohamed},
+        title   = {Mean square consensus of double-integrator multi-agent systems under intermittent control: A stochastic time scale approach},
+        journal = {Journal of the Franklin Institute},
+        year    = {2019},
+        volume  = {356},
+        number  = {16},
+        pages   = {9076--9094},
+        doi     = {10.1016/j.jfranklin.2019.07.011}
+      }
