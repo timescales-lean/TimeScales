@@ -29,7 +29,8 @@ in minutes.
    never commit a publisher-typeset PDF).
 8. When ready to archive in the **Archive of Formalized Time Scales (AFTS)**, open a
    [Submission Issue](https://github.com/timescales-lean/TimeScales/issues/new?template=submit-paper.yml)
-   (or PR adding an entry with `doi: pending` to `papers.yml`). After merge, AFTS automatically
-   deposits the pinned commit snapshot (plus `blueprint.pdf` if published) on Zenodo and writes
-   the permanent DOI back to `papers.yml` (or keeps an existing DOI you supply). You retain 100%
-   copyright and face zero publication embargo.
+   (or PR adding an entry to `papers.yml`). Listing on AFTS is separate from Zenodo archival:
+   you may supply an existing `doi` or `arxiv` ID, omit both, or set `zenodo_opt_in: true` and
+   `ai_disclosure` (state `"None"` if no AI tools were used) and complete the PR checklist to
+   request a maintainer-triggered Zenodo DOI after merge. You retain 100% copyright and face
+   zero publication embargo.

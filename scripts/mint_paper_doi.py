@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""Deposit Tier 2 formalized paper snapshots on Zenodo and write minted DOIs back to `papers.yml`.
+"""Opt-in, maintainer-triggered Zenodo depositor for a single AFTS Tier 2 paper (`papers.yml`).
 
-For every entry of `papers.yml` that:
+Given an explicit `--paper-id` (e.g., `AFTS-2026-010`), this script runs fail-fast
+preflight checks before touching the Zenodo API:
 
-* has a placeholder `doi` (`pending`, `TBD`, `10.5281/zenodo.PENDING`, or blank),
-* has a sandbox test DOI (`10.5072/...`) when `ZENODO_ENV=production`, or
-* already has an AFTS-managed `zenodo_id` whose `commit` changed from `doi_commit`,
+  1. The entry exists in `papers.yml`.
+  2. `zenodo_opt_in` is explicitly `true`.
+  3. `doi` is not already populated (non-placeholder).
+  4. `ai_disclosure` is present and non-empty (required for all Zenodo deposits).
+  5. The pinned GitHub commit source tarball is reachable, and if `corrected_pdf_path`
+     is specified, that PDF exists at the pinned commit and starts with `%PDF-`.
 
-this script downloads the pinned GitHub commit source archive (`.tar.gz`) from `repo_url` at
-`commit` — plus `blueprint.pdf` from `blueprint_url` when reachable — creates a Zenodo software
-deposition (or a new version of the existing one), uploads the files, sets open-access metadata,
-publishes it, and records `doi`, `zenodo_id`, and `doi_commit` in `papers.yml`.
-
-Entries that already carry a real author-supplied DOI (without an AFTS `zenodo_id`) are left
-untouched.
+In `--dry-run` mode, all preflight checks run and the exact Zenodo JSON metadata payload
+is printed to stdout without reading `ZENODO_TOKEN` or calling any Zenodo API endpoint.
+In live mode, the pinned commit tarball (plus optional `blueprint.pdf` and `corrected_pdf_path`)
+is deposited on Zenodo and `doi`, `zenodo_id`, and `doi_commit` are written back to `papers.yml`.
 
 Environment:
-  ZENODO_TOKEN      Personal access token with scopes `deposit:write` and `deposit:actions`.
-                    Without it this script exits 0 without depositing anything.
+  ZENODO_TOKEN      Personal access token with scopes `deposit:write` and `deposit:actions`
+                    (required in live mode; unused in `--dry-run`).
   ZENODO_ENV        `production` to mint real DOIs on zenodo.org; anything else (the default)
                     uses sandbox.zenodo.org, whose DOIs are test DOIs.
-  ZENODO_COMMUNITY  Optional Zenodo community identifier to submit each record to.
-
-`--dry-run` prints the Zenodo metadata and candidate files without depositing anything.
+  ZENODO_COMMUNITY  Optional Zenodo community identifier to submit the record to.
+                    Omitted cleanly from metadata when unset.
 
 Published DOIs are permanent: Zenodo does not let a published record be deleted by its owner.
 """
@@ -52,8 +52,8 @@ API = {
     "sandbox": "https://sandbox.zenodo.org/api",
 }
 USER_AGENT = "AFTS-DOI-Bot/1.0 (+https://timescales.org)"
-SANDBOX_DOI_PREFIX = "10.5072/"  # DataCite test prefix used by sandbox.zenodo.org
 PENDING_DOIS = {"", "pending", "tbd", "10.5281/zenodo.pending"}
+NO_AI_SHORTHANDS = {"none", "none.", "no ai", "no ai.", "no ai used", "no ai used.", "n/a"}
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 RETRY_DELAYS = (5, 15, 30, 60)
 
@@ -134,6 +134,30 @@ def parse_github_repo(repo_url: str) -> tuple[str, str]:
     return m.group(1), m.group(2)
 
 
+def verify_source_tarball_reachable(repo_url: str, commit: str) -> str:
+    owner, repo = parse_github_repo(repo_url)
+    url = f"https://github.com/{owner}/{repo}/archive/{commit}.tar.gz"
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            code = getattr(resp, "status", resp.getcode())
+            if code != 200:
+                raise ValueError(f"Source tarball at {url} returned HTTP {code}")
+    except urllib.error.HTTPError as exc:
+        if exc.code == 405:
+            # Fallback to tiny GET read if HEAD is disallowed.
+            get_req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(get_req, timeout=60) as resp:
+                magic = resp.read(2)
+            if magic != b"\x1f\x8b":
+                raise ValueError(f"{url} did not return a valid gzip archive") from exc
+        else:
+            raise ValueError(f"Source tarball not found at {url} (HTTP {exc.code})") from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise ValueError(f"Failed to verify source tarball at {url}: {exc}") from exc
+    return url
+
+
 def fetch_source_tarball(repo_url: str, commit: str) -> tuple[str, bytes]:
     owner, repo = parse_github_repo(repo_url)
     url = f"https://github.com/{owner}/{repo}/archive/{commit}.tar.gz"
@@ -151,12 +175,33 @@ def fetch_repo_pdf(repo_url: str, commit: str, pdf_path: str) -> tuple[str, byte
     rel = pdf_path.strip().lstrip("/")
     url = f"https://raw.githubusercontent.com/{owner}/{repo}/{commit}/{rel}"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        blob = resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            blob = resp.read()
+    except urllib.error.HTTPError as exc:
+        raise ValueError(f"PDF not found at {url} (HTTP {exc.code})") from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise ValueError(f"Failed to fetch PDF at {url}: {exc}") from exc
     if not blob.startswith(b"%PDF-"):
-        raise ValueError(f"{url} is not a PDF")
+        raise ValueError(f"{url} is not a valid PDF file")
     filename = pathlib.PurePosixPath(rel).name
     return filename, blob
+
+
+def read_local_pdf(local_repo: pathlib.Path, pdf_path: str) -> tuple[str, bytes]:
+    rel = pdf_path.strip().lstrip("/")
+    root = local_repo.resolve()
+    target = (root / rel).resolve()
+    try:
+        target.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(f"`corrected_pdf_path` `{pdf_path}` points outside `{root}`") from exc
+    if not target.is_file():
+        raise ValueError(f"Referenced PDF `{pdf_path}` not found in `{root}`")
+    blob = target.read_bytes()
+    if not blob.startswith(b"%PDF-"):
+        raise ValueError(f"`{target}` is not a valid PDF file")
+    return pathlib.PurePosixPath(rel).name, blob
 
 
 def fetch_optional_blueprint_pdf(blueprint_url: str) -> tuple[str, bytes] | None:
@@ -172,12 +217,91 @@ def fetch_optional_blueprint_pdf(blueprint_url: str) -> tuple[str, bytes] | None
                 return None
             blob = resp.read()
     except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
-        print(f"Optional blueprint PDF unavailable at {url} ({exc}); depositing source archive only.")
+        print(f"Optional blueprint PDF unavailable at {url} ({exc}); depositing source archive only.", file=sys.stderr)
         return None
     if not blob.startswith(b"%PDF-"):
-        print(f"Optional blueprint URL {url} is not a PDF; depositing source archive only.")
+        print(f"Optional blueprint URL {url} is not a PDF; depositing source archive only.", file=sys.stderr)
         return None
     return "blueprint.pdf", blob
+
+
+# --------------------------------------------------------------------------------------------
+# Preflight guards
+
+
+def is_populated_doi(entry: dict[str, Any]) -> bool:
+    doi = str(entry.get("doi") or "").strip()
+    return bool(doi) and doi.lower() not in PENDING_DOIS
+
+
+def format_ai_disclosure(raw: str) -> str:
+    text = " ".join(raw.split())
+    if text.lower() in NO_AI_SHORTHANDS:
+        return (
+            "No AI or LLM tools were used in the proof development, Lean formalization, "
+            "or companion manuscript. The human author(s) take full scholarly responsibility "
+            "for this record."
+        )
+    return text
+
+
+def normalize_arxiv_id(raw: str) -> str:
+    val = raw.strip()
+    m = re.match(r"^https?://arxiv\.org/abs/(.+?)/?$", val, re.IGNORECASE)
+    if m:
+        val = m.group(1)
+    if val.lower().startswith("arxiv:"):
+        val = val[6:]
+    return val.strip()
+
+
+def preflight_check(
+    entries: list[dict[str, Any]],
+    paper_id: str,
+    *,
+    papers_path: pathlib.Path,
+    local_repo: pathlib.Path | None = None,
+) -> tuple[dict[str, Any], tuple[str, bytes] | None]:
+    """Validate all opt-in, metadata, and artifact guards before touching Zenodo."""
+    entry = next((e for e in entries if str(e.get("id", "")).strip() == paper_id), None)
+    if entry is None:
+        raise ValueError(f"AFTS ID `{paper_id}` was not found in `{papers_path}`.")
+
+    if entry.get("zenodo_opt_in") is not True:
+        raise ValueError(
+            f"`{paper_id}` does not have `zenodo_opt_in: true` "
+            "(Zenodo DOI minting is strictly opt-in)."
+        )
+
+    if is_populated_doi(entry):
+        raise ValueError(
+            f"`{paper_id}` already has a populated DOI (`{entry.get('doi')}`); "
+            "refusing to mint a duplicate DOI."
+        )
+
+    ai_raw = entry.get("ai_disclosure")
+    if not isinstance(ai_raw, str) or len(ai_raw.strip()) < 4:
+        raise ValueError(
+            f"`{paper_id}` is missing a non-empty `ai_disclosure` "
+            "(required for all Zenodo deposits; state 'None' if no AI tools were used, "
+            "or describe AI assistance and confirm human review)."
+        )
+
+    corrected_pdf: tuple[str, bytes] | None = None
+    corrected_pdf_path = str(entry.get("corrected_pdf_path") or "").strip()
+    if local_repo is not None:
+        if not local_repo.is_dir():
+            raise ValueError(f"Local repo `{local_repo}` does not exist.")
+        if corrected_pdf_path:
+            corrected_pdf = read_local_pdf(local_repo, corrected_pdf_path)
+    else:
+        verify_source_tarball_reachable(str(entry["repo_url"]), str(entry["commit"]))
+        if corrected_pdf_path:
+            corrected_pdf = fetch_repo_pdf(
+                str(entry["repo_url"]), str(entry["commit"]), corrected_pdf_path
+            )
+
+    return entry, corrected_pdf
 
 
 # --------------------------------------------------------------------------------------------
@@ -238,7 +362,10 @@ def build_metadata(entry: dict[str, Any], community: str | None) -> dict[str, An
     elif year:
         venue_clause = f" ({html.escape(str(year))})"
 
-    links = [f'<a href="{html.escape(repo_url)}/tree/{html.escape(commit)}">GitHub repository</a> (commit <code>{html.escape(commit[:10])}</code>)']
+    links = [
+        f'<a href="{html.escape(repo_url)}/tree/{html.escape(commit)}">GitHub repository</a> '
+        f"(commit <code>{html.escape(commit[:10])}</code>)"
+    ]
     if blueprint_url:
         links.append(f'<a href="{html.escape(blueprint_url)}">interactive blueprint</a>')
     if docs_url:
@@ -260,6 +387,8 @@ def build_metadata(entry: dict[str, Any], community: str | None) -> dict[str, An
         "AFTS certifies only that the Lean 4 code compiles with zero <code>sorry</code>s and "
         "standard axioms at the pinned commit; it does not constitute peer review.</p>"
     )
+    ai_text = format_ai_disclosure(str(entry.get("ai_disclosure") or ""))
+    parts.append(f"<p><strong>AI Assistance Disclosure:</strong> {html.escape(ai_text)}</p>")
 
     keywords = list(
         dict.fromkeys(
@@ -287,6 +416,16 @@ def build_metadata(entry: dict[str, Any], community: str | None) -> dict[str, An
                 "resource_type": "publication-article",
             }
         )
+    if entry.get("arxiv"):
+        arxiv_id = normalize_arxiv_id(str(entry["arxiv"]))
+        if arxiv_id:
+            related.append(
+                {
+                    "identifier": f"arXiv:{arxiv_id}",
+                    "relation": "isSupplementTo",
+                    "resource_type": "publication-preprint",
+                }
+            )
     if blueprint_url:
         related.append(
             {
@@ -339,7 +478,6 @@ def publish_draft(api: str, draft_id: int, token: str) -> Any:
         try:
             return _request("POST", url, token, max_attempts=1)
         except RuntimeError as exc:
-            # On 5xx/timeout, check whether Zenodo already completed publishing on the backend.
             try:
                 rec = api_json("GET", f"{api}/deposit/depositions/{draft_id}", token)
                 if isinstance(rec, dict) and rec.get("submitted") and rec.get("doi"):
@@ -359,7 +497,11 @@ def publish_draft(api: str, draft_id: int, token: str) -> Any:
 
 
 def deposit(
-    entry: dict[str, Any], api: str, token: str, community: str | None, new_record: bool
+    entry: dict[str, Any],
+    corrected_pdf: tuple[str, bytes] | None,
+    api: str,
+    token: str,
+    community: str | None,
 ) -> tuple[str, int, list[str]]:
     tar_name, tar_blob = fetch_source_tarball(str(entry["repo_url"]), str(entry["commit"]))
     files: list[tuple[str, bytes]] = [(tar_name, tar_blob)]
@@ -368,31 +510,19 @@ def deposit(
     if bp_pdf is not None:
         files.append(bp_pdf)
         used_names.add(bp_pdf[0])
-    corrected_pdf_path = str(entry.get("corrected_pdf_path", "")).strip()
-    if corrected_pdf_path:
-        cname, cblob = fetch_repo_pdf(str(entry["repo_url"]), str(entry["commit"]), corrected_pdf_path)
+    if corrected_pdf is not None:
+        cname, cblob = corrected_pdf
         if cname in used_names:
             cname = f"corrected-{cname}"
         files.append((cname, cblob))
         used_names.add(cname)
 
-    if entry.get("zenodo_id") and not new_record:
-        resp = api_json(
-            "POST",
-            f"{api}/deposit/depositions/{entry['zenodo_id']}/actions/newversion",
-            token,
-        )
-        draft = api_json("GET", resp["links"]["latest_draft"], token)
-        for f in draft.get("files", []):
-            api_json("DELETE", f["links"]["self"], token)
-    else:
-        draft = api_json("POST", f"{api}/deposit/depositions", token, {})
-
+    draft = api_json("POST", f"{api}/deposit/depositions", token, {})
     draft_id = int(draft["id"])
     try:
         bucket = draft["links"]["bucket"]
         for filename, blob in files:
-            print(f"{entry['id']}: uploading {filename} ({len(blob) / 1024:.0f} KB)...")
+            print(f"{entry['id']}: uploading {filename} ({len(blob) / 1024:.0f} KB)...", file=sys.stderr)
             _request("PUT", f"{bucket}/{filename}", token, blob, "application/octet-stream")
         api_json(
             "PUT",
@@ -402,7 +532,6 @@ def deposit(
         )
         published = publish_draft(api, draft_id, token)
     except Exception:
-        # Remove unpublished draft so failed runs don't leave orphaned empty records on Zenodo.
         try:
             _request("DELETE", f"{api}/deposit/depositions/{draft_id}", token, max_attempts=2)
         except Exception:  # noqa: BLE001
@@ -435,10 +564,16 @@ def write_back(path: pathlib.Path, paper_id: str, doi: str, zenodo_id: int, comm
         f"{indent}zenodo_id: {zenodo_id}\n",
         f'{indent}doi_commit: "{commit}"\n',
     ]
-    if doi_idx is None:
-        block[1:1] = new
-    else:
+    if doi_idx is not None:
         block[doi_idx : doi_idx + 1] = new
+    else:
+        anchor = None
+        for key in ("corrected_pdf_path:", "corrected_paper_url:", "docs_url:", "blueprint_url:", "commit:"):
+            anchor = next((i for i, l in enumerate(block) if l.startswith(f"{indent}{key}")), None)
+            if anchor is not None:
+                break
+        insert_at = anchor + 1 if anchor is not None else 1
+        block[insert_at:insert_at] = new
     block = [
         re.sub(rf"^({indent}status:\s*)\"?in-review\"?\s*$", r"\1verified", l.rstrip("\n")) + "\n"
         if re.match(rf"^{indent}status:", l)
@@ -449,77 +584,75 @@ def write_back(path: pathlib.Path, paper_id: str, doi: str, zenodo_id: int, comm
     path.write_text("".join(lines), encoding="utf-8")
 
 
-def is_pending_doi(entry: dict[str, Any]) -> bool:
-    return str(entry.get("doi", "")).strip().lower() in PENDING_DOIS
-
-
-def is_sandbox_doi(entry: dict[str, Any]) -> bool:
-    return str(entry.get("doi", "")).strip().startswith(SANDBOX_DOI_PREFIX)
-
-
-def needs_deposit(entry: dict[str, Any], env: str = "sandbox") -> bool:
-    if is_pending_doi(entry):
-        return True
-    if env == "production" and is_sandbox_doi(entry):
-        return True
-    if env == "sandbox" and not is_sandbox_doi(entry):
-        return False
-    return bool(entry.get("zenodo_id")) and str(entry.get("doi_commit", "")) != str(entry.get("commit", ""))
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--papers", type=pathlib.Path, default=pathlib.Path("papers.yml"))
-    parser.add_argument("--paper-id", default=None, help="Only process this entry.")
-    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--paper-id", required=True, help="AFTS Tier 2 paper ID to process (e.g. AFTS-2026-010).")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate preflight guards and print exact Zenodo JSON metadata without calling Zenodo.",
+    )
+    parser.add_argument(
+        "--local-repo",
+        type=pathlib.Path,
+        default=None,
+        help="Optional local repository path for verifying artifacts offline.",
+    )
     args = parser.parse_args()
 
+    paper_id = args.paper_id.strip()
     env = "production" if os.environ.get("ZENODO_ENV", "").strip().lower() == "production" else "sandbox"
     api = API[env]
     data = yaml.safe_load(args.papers.read_text(encoding="utf-8")) or {}
-    entries = [e for e in data.get("papers", []) if needs_deposit(e, env)]
-    if args.paper_id:
-        entries = [e for e in entries if e.get("id") == args.paper_id]
-    if not entries:
-        print("No papers need a DOI.")
-        return 0
+    entries = data.get("papers", [])
+
+    try:
+        entry, corrected_pdf = preflight_check(
+            entries, paper_id, papers_path=args.papers, local_repo=args.local_repo
+        )
+    except ValueError as exc:
+        print(f"::error::Preflight failed: {exc}", file=sys.stderr)
+        return 1
+
     community = os.environ.get("ZENODO_COMMUNITY", "").strip() or None
-    token = os.environ.get("ZENODO_TOKEN", "").strip()
+    payload = {"metadata": build_metadata(entry, community)}
 
     if args.dry_run:
-        for e in entries:
-            new_record = not e.get("zenodo_id") or (env == "production" and is_sandbox_doi(e))
-            owner, repo = parse_github_repo(str(e["repo_url"]))
-            commit = str(e["commit"])
-            print(f"# {e['id']} -> {api} ({'new record' if new_record else 'new version'})")
-            print(f"#   tarball: https://github.com/{owner}/{repo}/archive/{commit}.tar.gz")
-            if e.get("blueprint_url"):
-                print(f"#   optional blueprint PDF: {str(e['blueprint_url']).rstrip('/')}/blueprint.pdf")
-            if e.get("corrected_pdf_path"):
-                rel = str(e["corrected_pdf_path"]).strip().lstrip("/")
-                print(f"#   blue-text PDF (Zenodo): https://raw.githubusercontent.com/{owner}/{repo}/{commit}/{rel}")
-            if e.get("corrected_paper_url"):
-                print(f"#   blue-text URL (linked only): {e['corrected_paper_url']}")
-            print(json.dumps(build_metadata(e, community), indent=2, ensure_ascii=False))
-        return 0
-    if not token:
-        print("ZENODO_TOKEN is not set; skipping paper DOI minting.", file=sys.stderr)
+        owner, repo = parse_github_repo(str(entry["repo_url"]))
+        commit = str(entry["commit"])
+        print(
+            f"# DRY RUN: {paper_id} -> {api} | tarball: https://github.com/{owner}/{repo}/archive/{commit}.tar.gz "
+            f"| community: {community or '(none)'}",
+            file=sys.stderr,
+        )
+        if entry.get("blueprint_url"):
+            print(
+                f"#   optional blueprint PDF: {str(entry['blueprint_url']).rstrip('/')}/blueprint.pdf",
+                file=sys.stderr,
+            )
+        if corrected_pdf is not None:
+            print(
+                f"#   blue-text PDF (verified): {corrected_pdf[0]} ({len(corrected_pdf[1]) / 1024:.0f} KB)",
+                file=sys.stderr,
+            )
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
         return 0
 
-    failures = 0
-    for idx, e in enumerate(entries):
-        if idx > 0:
-            time.sleep(2)
-        try:
-            new_record = not e.get("zenodo_id") or (env == "production" and is_sandbox_doi(e))
-            doi, zid, uploaded = deposit(e, api, token, community, new_record)
-        except Exception as exc:  # noqa: BLE001
-            failures += 1
-            print(f"::error::{e['id']}: {exc}", file=sys.stderr)
-            continue
-        write_back(args.papers, str(e["id"]), doi, zid, str(e["commit"]))
-        print(f"{e['id']}: minted {doi} (Zenodo {env} record {zid}; files: {', '.join(uploaded)})")
-    return 1 if failures else 0
+    token = os.environ.get("ZENODO_TOKEN", "").strip()
+    if not token:
+        print("::error::ZENODO_TOKEN is not set; refusing live Zenodo deposit.", file=sys.stderr)
+        return 1
+
+    try:
+        doi, zid, uploaded = deposit(entry, corrected_pdf, api, token, community)
+    except Exception as exc:  # noqa: BLE001
+        print(f"::error::{paper_id}: {exc}", file=sys.stderr)
+        return 1
+
+    write_back(args.papers, paper_id, doi, zid, str(entry["commit"]))
+    print(f"{paper_id}: minted {doi} (Zenodo {env} record {zid}; files: {', '.join(uploaded)})")
+    return 0
 
 
 if __name__ == "__main__":

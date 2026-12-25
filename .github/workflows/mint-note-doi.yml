@@ -1,55 +1,44 @@
-name: Mint Zenodo DOIs & Record Posted Dates
+name: Mint Zenodo DOI (Manual)
 
-# After a papers.yml or notes.yml change lands on main:
-#   1. record the date each new entry was posted on AFTS (`posted:`, scripts/stamp_posted_dates.py);
-#   2. deposit Tier 2 paper snapshots (pinned GitHub commit tarball + optional blueprint.pdf)
-#      for entries with a placeholder DOI (`pending`, `TBD`, `10.5281/zenodo.PENDING`) or a new
-#      pinned commit on an AFTS-managed record, and record the DOI in papers.yml;
-#   3. deposit the PDF of every Tier 3 note with `doi: pending` (or with a new pinned commit)
-#      on Zenodo, publish it, and record the DOI in notes.yml;
-# then commit changes back to main and redeploy the site.
+# Maintainer-triggered, opt-in Zenodo archival and DOI minting for a single AFTS Tier 2
+# paper (`AFTS-YYYY-NNN` in papers.yml) or Tier 3 note (`AFTS-N-YYYY-NNN` in notes.yml).
+#
+# This workflow is intentionally `workflow_dispatch`-only (never run automatically on push
+# or PR merge). By default `dry_run` is `true`, which runs all preflight guards and prints
+# the exact Zenodo JSON metadata payload without contacting the Zenodo API.
 #
 # Repository settings used:
-#   secret   ZENODO_TOKEN      Zenodo token with scopes deposit:write and deposit:actions.
-#                              Without it this workflow records posted dates and skips minting.
+#   secret   ZENODO_TOKEN      Zenodo token with scopes deposit:write and deposit:actions
+#                              (only accessed when dry_run is false).
 #   variable ZENODO_ENV        Set to `production` to mint real DOIs on zenodo.org.
 #                              Unset (the default) uses sandbox.zenodo.org test DOIs.
 #   variable ZENODO_COMMUNITY  Optional Zenodo community identifier (e.g. `afts`).
+#                              Omitted cleanly from metadata when unset.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "papers.yml"
-      - "notes.yml"
-      - "scripts/mint_paper_doi.py"
-      - "scripts/mint_note_doi.py"
   workflow_dispatch:
     inputs:
-      paper_id:
-        description: "Only mint for this Tier 2 paper ID (e.g. AFTS-2026-001)"
-        required: false
-        default: ""
-      note_id:
-        description: "Only mint for this Tier 3 note ID (e.g. AFTS-N-2026-001)"
-        required: false
-        default: ""
+      afts_id:
+        description: "AFTS ID to mint on Zenodo (e.g. AFTS-N-2026-013 or AFTS-2026-010)"
+        type: string
+        required: true
       dry_run:
-        description: "Print the Zenodo metadata without depositing anything"
+        description: "Validate preflight guards and print exact Zenodo JSON metadata without calling the Zenodo API"
         type: boolean
         required: false
-        default: false
+        default: true
 
 permissions:
   contents: write
   actions: write
 
 concurrency:
-  group: mint-note-doi
+  group: mint-zenodo-doi
   cancel-in-progress: false
 
 jobs:
   mint:
+    name: Mint Zenodo DOI (${{ inputs.afts_id }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,57 +48,52 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
 
-      - name: Record posted dates for new entries
-        if: ${{ inputs.dry_run != true }}
-        run: python3 scripts/stamp_posted_dates.py papers.yml notes.yml
-
-      - name: Deposit Tier 2 paper snapshots on Zenodo
-        if: ${{ !cancelled() && (inputs.note_id == '' || inputs.paper_id != '') }}
+      - name: Validate preflight guards and mint (or dry-run) Zenodo record
         env:
-          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          AFTS_ID: ${{ inputs.afts_id }}
+          DRY_RUN: ${{ inputs.dry_run }}
           ZENODO_ENV: ${{ vars.ZENODO_ENV }}
           ZENODO_COMMUNITY: ${{ vars.ZENODO_COMMUNITY }}
-          PAPER_ID: ${{ inputs.paper_id }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          ZENODO_TOKEN: ${{ inputs.dry_run != true && secrets.ZENODO_TOKEN || '' }}
         run: |
-          ARGS=""
-          if [ -n "$PAPER_ID" ]; then ARGS="$ARGS --paper-id $PAPER_ID"; fi
-          if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
-          python3 scripts/mint_paper_doi.py --papers papers.yml $ARGS
+          set -euo pipefail
+          ID="$(echo "$AFTS_ID" | xargs)"
+          EXTRA_ARGS=""
+          if [ "$DRY_RUN" = "true" ]; then
+            EXTRA_ARGS="--dry-run"
+          fi
+          case "$ID" in
+            AFTS-N-*)
+              python3 scripts/mint_note_doi.py --notes notes.yml --note-id "$ID" $EXTRA_ARGS
+              ;;
+            AFTS-*)
+              python3 scripts/mint_paper_doi.py --papers papers.yml --paper-id "$ID" $EXTRA_ARGS
+              ;;
+            *)
+              echo "::error::Unrecognized afts_id '$ID' (expected AFTS-YYYY-NNN or AFTS-N-YYYY-NNN)."
+              exit 1
+              ;;
+          esac
 
-      - name: Deposit Tier 3 note PDFs on Zenodo
-        if: ${{ !cancelled() && (inputs.paper_id == '' || inputs.note_id != '') }}
-        env:
-          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
-          ZENODO_ENV: ${{ vars.ZENODO_ENV }}
-          ZENODO_COMMUNITY: ${{ vars.ZENODO_COMMUNITY }}
-          NOTE_ID: ${{ inputs.note_id }}
-          DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          ARGS=""
-          if [ -n "$NOTE_ID" ]; then ARGS="$ARGS --note-id $NOTE_ID"; fi
-          if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
-          python3 scripts/mint_note_doi.py --notes notes.yml $ARGS
-
-      # Runs even if minting failed for one entry, so posted dates and succeeded DOIs are preserved.
-      - name: Commit posted dates and minted DOIs
+      - name: Commit minted DOI to registry
         id: commit
         if: ${{ !cancelled() && inputs.dry_run != true }}
+        env:
+          AFTS_ID: ${{ inputs.afts_id }}
         run: |
           if git diff --quiet papers.yml notes.yml; then
-            echo "Nothing to record."
+            echo "No registry changes to commit."
             echo "pushed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add papers.yml notes.yml
-          git commit -m "chore(registry): record posted dates and minted Zenodo DOIs"
+          git commit -m "chore(registry): record minted Zenodo DOI for ${AFTS_ID}"
           git push
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      # Pushes made with GITHUB_TOKEN do not trigger other workflows, so start the site deploy
-      # explicitly to publish the new DOIs.
+      # Pushes made with GITHUB_TOKEN do not trigger other workflows, so redeploy explicitly.
       - name: Redeploy the site
         if: ${{ !cancelled() && steps.commit.outputs.pushed == 'true' }}
         env:

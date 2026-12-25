@@ -19,7 +19,8 @@ Before editing Tier 1 Lean modules, read the full contribution skill:
    - **Tier 2 (`papers.yml`, `template/`):** Standalone research papers in external
      author-owned repos.
    - **Tier 3 (`notes.yml`, `template-note/`):** Short Lean-verified gap-fills,
-     corrections, or extensions in external repos with a PDF deposited on Zenodo.
+     corrections, or extensions in external repos with a committed PDF (and optional
+     maintainer-triggered Zenodo DOI).
 3. **Mathematical Fidelity:** Scaffold theorem statements first and check them against
    the printed text before writing proofs. Never silently weaken a theorem. Record any
    corrected formulas, added hypotheses, or intentional omissions in

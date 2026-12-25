@@ -40,7 +40,6 @@ REQUIRED_FIELDS = [
     "repo_url",
     "commit",
     "blueprint_url",
-    "doi",
     "code_license",
     "text_license",
     "notes",
@@ -56,7 +55,6 @@ REQUIRED_NOTE_FIELDS = [
     "repo_url",
     "commit",
     "pdf_path",
-    "doi",
     "code_license",
     "text_license",
     "abstract",
@@ -64,6 +62,11 @@ REQUIRED_NOTE_FIELDS = [
 ]
 
 NOTE_KINDS = {"gap", "correction", "extension"}
+DOI_RE = re.compile(r"^10\.\d{4,}/\S+$")
+ARXIV_RE = re.compile(
+    r"^((?:arXiv:)?(?:\d{4}\.\d{4,5}|[a-z\-]+(?:\.[A-Z]{2})?/\d{7})(?:v\d+)?|https?://arxiv\.org/abs/\S+)$"
+)
+PAPER_PLACEHOLDER_DOIS = {"pending", "tbd", "10.5281/zenodo.pending"}
 
 CANONICAL_TS_REPO = "timescales-lean/TimeScales"
 
@@ -141,14 +144,40 @@ def validate_metadata(entry: dict[str, Any], registry: str = "papers") -> list[s
         val = str(entry.get(url_field, ""))
         if not val.startswith(("http://", "https://")):
             errors.append(f"Field `{url_field}` must be an HTTP(S) URL.")
-    if registry == "papers":
-        doi = str(entry.get("doi", "")).strip()
-        if doi.lower() not in {"pending", "tbd", "10.5281/zenodo.pending"} and not re.match(
-            r"^10\.\d{4,}/\S+$", doi
-        ):
+    opt_in_raw = entry.get("zenodo_opt_in")
+    if opt_in_raw is not None and not isinstance(opt_in_raw, bool):
+        errors.append("Field `zenodo_opt_in` must be a boolean (`true` or `false`).")
+    zenodo_opt_in = opt_in_raw is True
+
+    ai_disclosure_raw = entry.get("ai_disclosure")
+    if ai_disclosure_raw is not None:
+        if not isinstance(ai_disclosure_raw, str) or len(ai_disclosure_raw.strip()) < 4:
             errors.append(
-                "Field `doi` must be `pending` (minted after merge), `TBD`, or a valid DOI (`10.xxxx/...`)."
+                "Field `ai_disclosure` must be a non-empty string (at least 4 characters; "
+                "use `'None'` if no AI/LLM tools were used, or describe AI assistance and human review)."
             )
+    elif zenodo_opt_in:
+        errors.append(
+            "Field `ai_disclosure` is required whenever `zenodo_opt_in: true` "
+            "(state `'None'` if no AI/LLM tools were used, or describe AI assistance and human review)."
+        )
+
+    arxiv_raw = entry.get("arxiv")
+    if arxiv_raw not in (None, ""):
+        arxiv = str(arxiv_raw).strip()
+        if not ARXIV_RE.match(arxiv):
+            errors.append(
+                f"Field `arxiv` (`{arxiv}`) must be an arXiv ID (e.g. `2601.12345`) or `https://arxiv.org/abs/...` URL."
+            )
+
+    if registry == "papers":
+        doi_raw = entry.get("doi")
+        if doi_raw not in (None, ""):
+            doi = str(doi_raw).strip()
+            if doi.lower() not in PAPER_PLACEHOLDER_DOIS and not DOI_RE.match(doi):
+                errors.append(
+                    "Field `doi` must be a valid DOI (`10.xxxx/...`), a legacy placeholder (`pending`/`TBD`), or omitted."
+                )
         if entry.get("corrected_paper_url"):
             curl = str(entry["corrected_paper_url"]).strip()
             if not curl.startswith(("http://", "https://")):
@@ -161,9 +190,13 @@ def validate_metadata(entry: dict[str, Any], registry: str = "papers") -> list[s
             errors.append(f"Field `kind` must be one of {sorted(NOTE_KINDS)}.")
         if not str(entry.get("pdf_path", "")).lower().endswith(".pdf"):
             errors.append("Field `pdf_path` must name a `.pdf` file in the repository.")
-        doi = str(entry.get("doi", ""))
-        if doi != "pending" and not re.match(r"^10\.\d{4,}/\S+$", doi):
-            errors.append("Field `doi` must be `pending` (minted after merge) or a DOI.")
+        doi_raw = entry.get("doi")
+        if doi_raw not in (None, ""):
+            doi = str(doi_raw).strip()
+            if doi != "pending" and not DOI_RE.match(doi):
+                errors.append(
+                    "Field `doi` must be a valid DOI (`10.xxxx/...`), legacy `pending`, or omitted."
+                )
     return errors
 
 
@@ -397,20 +430,14 @@ def format_report(
         "standard axioms only) at the pinned commit. It does not constitute mathematical peer "
         "review or endorsement; compare the formal statements against the prose claims.*"
     )
-    if registry == "papers":
-        lines.append("")
-        lines.append(
-            "> *After this PR merges, for each entry with a placeholder DOI (`pending` / `TBD` / "
-            "`10.5281/zenodo.PENDING`), AFTS deposits the pinned GitHub commit archive (and "
-            "`blueprint.pdf`, if reachable) on Zenodo and writes the minted DOI back to `papers.yml`. "
-            "Author-supplied DOIs are left untouched.*"
-        )
-    if registry == "notes":
-        lines.append("")
-        lines.append(
-            "> *After this PR merges, the PDF of each entry with `doi: pending` is deposited on "
-            "Zenodo and its DOI is written back to `notes.yml`.*"
-        )
+    lines.append("")
+    lines.append(
+        "> *Listing vs. Zenodo DOI: Merging this PR publishes the verified AFTS listing and "
+        "records its `posted` date; it does **not** automatically mint a Zenodo DOI. Zenodo "
+        "archival is opt-in (`zenodo_opt_in: true` + `ai_disclosure`) and triggered manually by "
+        "a maintainer after reviewing consent, human semantic alignment, references, and Zenodo's "
+        "content policy.*"
+    )
     return "\n".join(lines)
 
 

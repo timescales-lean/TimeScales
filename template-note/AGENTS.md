@@ -3,8 +3,8 @@
 This repository is a **Tier 3** verified note for the
 [Archive of Formalized Time Scales (AFTS)](https://timescales.org/tier3.html),
 built on top of [`timescales-lean/TimeScales`](https://github.com/timescales-lean/TimeScales).
-Once verified and merged into `notes.yml`, AFTS deposits the committed PDF on Zenodo and
-mints a permanent DOI.
+Once verified and merged into `notes.yml`, the note is listed on AFTS; authors may optionally
+opt into a maintainer-triggered Zenodo DOI (`zenodo_opt_in: true` + `ai_disclosure`).
 
 ## Rules for Coding Agents (Antigravity, Claude Code, Codex)
 

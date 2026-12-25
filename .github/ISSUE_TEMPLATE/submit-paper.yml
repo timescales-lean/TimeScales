@@ -1,5 +1,5 @@
 name: Submit Formalized Paper to AFTS
-description: Submit a Lean 4 formalized time-scales paper to the Archive of Formalized Time Scales (`papers.yml`).
+description: Submit a Lean 4 formalized time-scales paper to the Archive of Formalized Time Scales (`papers.yml`), with optional Zenodo archival.
 title: "[AFTS Submission] "
 labels: ["afts-submission"]
 body:
@@ -8,7 +8,12 @@ body:
       value: |
         Welcome to the **Archive of Formalized Time Scales (AFTS)**!
         AFTS is a machine-refereed overlay archive with **zero copyright claim** and **zero publication embargo**.
-        Fill in the fields below; a maintainer (or automated bot) will open the `papers.yml` PR and run the verification gate.
+        Fill in the fields below; a maintainer will open or review the `papers.yml` PR and run the verification gate.
+
+        **Listing vs. Zenodo DOI:** Merging a verified PR lists your formalization on AFTS (`timescales.org`).
+        Zenodo archival and DOI minting are **opt-in and maintainer-triggered** — you may supply an existing DOI or
+        arXiv preprint, list without a DOI, or opt in below (with an explicit AI-use disclosure, including "None"
+        if no AI tools were used).
 
   - type: input
     id: title
@@ -21,8 +26,8 @@ body:
   - type: input
     id: authors
     attributes:
-      label: Authors (and ORCID iDs, optional)
-      description: Comma-separated list of author names. Add ORCID iDs in parentheses if you want them on the Zenodo record.
+      label: Human Authors (and ORCID iDs, optional)
+      description: Comma-separated human authors only (per Zenodo policy, AI/LLM tools cannot be listed as authors or contributors). Add ORCID iDs in parentheses if desired.
       placeholder: "John M. Davis, Billy J. Jackson, Dylan Poulsen (0000-0002-1825-0097)"
     validations:
       required: true
@@ -56,7 +61,7 @@ body:
     id: commit
     attributes:
       label: Pinned Git Commit SHA
-      description: Exact 40-character commit hash to verify and archive.
+      description: Exact 40-character commit hash to verify and list.
       placeholder: "0123456789abcdef0123456789abcdef01234567"
     validations:
       required: true
@@ -82,8 +87,8 @@ body:
   - type: input
     id: corrected_pdf_path
     attributes:
-      label: Blue-Text PDF Path in Repository (Optional — Archived on Zenodo)
-      description: Optional repo path to an unformatted blue-text manuscript or standalone formalization-errata PDF to upload alongside the Zenodo snapshot. Use only for open-access papers, author-retained copyright, or standalone errata companions (never a publisher's typeset Version of Record).
+      label: Blue-Text PDF Path in Repository (Optional — Archived on Zenodo if opted in)
+      description: Optional repo path to an unformatted blue-text manuscript or standalone formalization-errata PDF. Use only for open-access papers, author-retained copyright, or standalone errata companions (never a publisher's typeset Version of Record).
       placeholder: "notes/paper_corrected.pdf"
     validations:
       required: false
@@ -91,9 +96,49 @@ body:
   - type: input
     id: doi
     attributes:
-      label: DOI / Zenodo Archive Identifier
-      description: Leave as `pending` to have AFTS automatically archive the pinned commit snapshot (and `blueprint.pdf`, if published) on Zenodo and mint a permanent DOI after merge, or supply your own existing Zenodo DOI.
-      placeholder: "pending (or 10.5281/zenodo.XXXXXXX)"
+      label: Existing DOI (Optional)
+      description: Supply an existing Zenodo or paper/artifact DOI if you have one, or leave blank if you do not have one / are opting into an AFTS-minted Zenodo DOI below.
+      placeholder: "10.5281/zenodo.XXXXXXX"
+    validations:
+      required: false
+
+  - type: input
+    id: arxiv
+    attributes:
+      label: Existing arXiv Identifier or URL (Optional)
+      description: Optional arXiv ID (e.g., `2601.12345`) or abstract URL.
+      placeholder: "2601.12345"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: zenodo_opt_in
+    attributes:
+      label: Request Opt-In Zenodo DOI Minting?
+      description: Zenodo archival is optional and triggered manually by maintainers after checking consent, human review, references, and Zenodo's policies.
+      options:
+        - "No — list on AFTS only (I have my own DOI/arXiv preprint or do not need an AFTS Zenodo DOI)"
+        - "Yes — request an opt-in Zenodo DOI (`zenodo_opt_in: true`; requires `ai_disclosure` below)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ai_usage
+    attributes:
+      label: AI / LLM Tool Usage
+      description: Indicate whether AI/LLM tools were used in proof development, Lean formalization, or companion manuscript preparation.
+      options:
+        - "No AI/LLM tools were used"
+        - "AI/LLM tools were used as assistance (described below; human-reviewed)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: ai_disclosure
+    attributes:
+      label: AI Assistance Disclosure (`ai_disclosure`)
+      description: Required if requesting a Zenodo DOI (and encouraged for all submissions). If no AI/LLM tools were used, write `None — no AI/LLM tools were used in this work.` Otherwise, briefly describe which AI tools assisted with Lean formalization or companion prose and confirm human review. Per Zenodo policy, raw/unreviewed AI-generated papers are not eligible for Zenodo archival.
+      placeholder: "None — no AI/LLM tools were used in the proof development, Lean formalization, or companion manuscript."
     validations:
       required: false
 
@@ -137,7 +182,9 @@ body:
           required: true
         - label: I understand AFTS certifies only machine compilation at the pinned commit and does not constitute mathematical peer review or endorsement.
           required: true
-        - label: I confirm I retain 100% copyright and face zero embargo on publishing prose versions elsewhere, opt into listing this repository in AFTS, and (unless I supplied an existing DOI above) agree to AFTS archiving the pinned commit snapshot on Zenodo under the open license chosen above, listing the authors as creators.
+        - label: Only human authors are listed above; I confirm I retain 100% copyright, face zero embargo on publishing prose versions elsewhere, and opt into listing this repository in AFTS.
           required: true
-        - label: If I included a blue-text PDF in my repository (`corrected_pdf_path`), I confirm it is an unformatted author-typeset manuscript or standalone errata companion (not a publisher's Version of Record) and that I hold the rights to archive it openly on Zenodo.
+        - label: If I included a blue-text PDF in my repository (`corrected_pdf_path`), I confirm it is an unformatted author-typeset manuscript or standalone errata companion (not a publisher's Version of Record) and that I hold the rights to archive it openly.
           required: true
+        - label: "(Required only if requesting a Zenodo DOI) A human has verified semantic alignment between the Lean declarations and prose statements, checked bibliographic references in any included PDF, accurately disclosed AI/LLM usage (including 'None' if unused) in `ai_disclosure` (and in any companion PDF when AI assisted), and confirmed compliance with Zenodo's policies and open-license deposit terms."
+          required: false

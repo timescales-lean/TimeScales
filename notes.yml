@@ -6,15 +6,20 @@
 # depends on `timescales-lean/TimeScales` and contains a human-readable PDF.
 #
 # Workflow:
-#   1. Open a PR adding an entry below with `doi: pending`. The verification gate
-#      (.github/workflows/verify-submission.yml) builds the repository at `commit`,
-#      audits axioms, and checks that `pdf_path` is a PDF at that commit.
-#   2. After the PR merges, .github/workflows/mint-note-doi.yml uploads the PDF to Zenodo,
-#      publishes it, and commits the minted `doi` and `zenodo_id` back to this file,
-#      together with `posted`, the date (America/Chicago) the entry went live on AFTS.
-#      Minting also sets `status: in-review` to `verified`, since a merged entry has passed
-#      the gate; new entries should simply use `status: verified`.
-#      Don't set `doi_commit`, `zenodo_id` or `posted` yourself. Changing `commit` on an entry that already has a DOI mints a new Zenodo version.
+#   1. Open a PR adding an entry below (supply an existing `doi` or `arxiv` if you have one,
+#      omit both for AFTS listing only, or set `zenodo_opt_in: true` and `ai_disclosure` to
+#      request an opt-in Zenodo DOI). The verification gate (.github/workflows/verify-submission.yml)
+#      builds the repository at `commit`, audits axioms, and checks that `pdf_path` is a PDF at
+#      that commit.
+#   2. After the PR merges, .github/workflows/stamp-posted-dates.yml stamps `posted` (the date in
+#      America/Chicago the entry went live on AFTS) and publishes the site. Merging does NOT
+#      automatically mint a Zenodo DOI.
+#   3. For opted-in entries (`zenodo_opt_in: true`, non-empty `ai_disclosure`, no existing `doi`),
+#      a maintainer manually runs `.github/workflows/mint-note-doi.yml` (`workflow_dispatch`,
+#      defaulting to `dry_run: true`) after checking author consent, human semantic alignment,
+#      references, and Zenodo's content policy. On a live run, it uploads the PDF to Zenodo and
+#      commits `doi`, `zenodo_id`, and `doi_commit` back to this file. Don't set `doi_commit`,
+#      `zenodo_id`, or `posted` yourself. New entries should use `status: verified`.
 #
 # Authors retain 100% copyright. See `policies.html` for verification scope and terms.
 

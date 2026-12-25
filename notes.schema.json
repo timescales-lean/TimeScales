@@ -18,19 +18,26 @@
           "repo_url",
           "commit",
           "pdf_path",
-          "doi",
           "code_license",
           "text_license",
           "abstract",
           "notes"
         ],
+        "if": {
+          "properties": { "zenodo_opt_in": { "const": true } },
+          "required": ["zenodo_opt_in"]
+        },
+        "then": {
+          "required": ["ai_disclosure"]
+        },
         "properties": {
           "id": { "type": "string", "pattern": "^AFTS-N-[0-9]{4}-[0-9]{3,}$" },
           "title": { "type": "string", "minLength": 3 },
           "authors": {
             "type": "array",
             "minItems": 1,
-            "items": { "type": "string", "minLength": 2 }
+            "items": { "type": "string", "minLength": 2 },
+            "description": "Human authors only (AI/LLM tools cannot be listed as authors or contributors)."
           },
           "orcids": {
             "type": "object",
@@ -45,7 +52,27 @@
           "repo_url": { "type": "string", "pattern": "^https://github\\.com/[^/]+/[^/]+/?$" },
           "commit": { "type": "string", "pattern": "^[0-9a-fA-F]{40}$" },
           "pdf_path": { "type": "string", "pattern": "\\.pdf$" },
-          "doi": { "type": "string", "pattern": "^(pending|10\\.[0-9]{4,}/.+)$" },
+          "doi": {
+            "type": "string",
+            "pattern": "^(pending|10\\.[0-9]{4,}/\\S+)$",
+            "description": "Optional DOI (contributor-supplied, or written back by maintainers after an opt-in Zenodo deposit). Omit if no DOI is assigned."
+          },
+          "arxiv": {
+            "type": "string",
+            "pattern": "^((arXiv:)?([0-9]{4}\\.[0-9]{4,5}|[a-z\\-]+(\\.[A-Z]{2})?/[0-9]{7})(v[0-9]+)?|https?://arxiv\\.org/abs/\\S+)$",
+            "description": "Optional arXiv identifier (e.g., 2601.12345 or math/0601234) or arXiv abstract URL."
+          },
+          "zenodo_opt_in": {
+            "type": "boolean",
+            "default": false,
+            "description": "Opt-in request for maintainer-triggered Zenodo archival and DOI minting. Defaults to false."
+          },
+          "ai_disclosure": {
+            "type": "string",
+            "minLength": 4,
+            "pattern": "\\S",
+            "description": "Disclosure of any AI/LLM assistance used in proof development, Lean formalization, or companion PDF preparation (or 'None' / an explicit statement that no AI tools were used), plus confirmation of human review. Required whenever zenodo_opt_in is true."
+          },
           "zenodo_id": { "type": "integer" },
           "doi_commit": { "type": "string" },
           "blueprint_url": { "type": "string", "pattern": "^https?://" },

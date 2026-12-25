@@ -2,7 +2,7 @@
 """Record the date each AFTS entry was posted, in `papers.yml` (Tier 2) and `notes.yml` (Tier 3).
 
 An entry is posted on AFTS when the pull request that adds it is merged into `main`. After every
-such merge, `.github/workflows/mint-note-doi.yml` runs this script, which adds
+such merge, `.github/workflows/stamp-posted-dates.yml` runs this script, which adds
 
     posted: "YYYY-MM-DD"
 

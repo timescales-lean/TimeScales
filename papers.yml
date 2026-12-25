@@ -5,16 +5,20 @@
 # face zero publication embargo. See `policies.html` for full verification scope and terms.
 #
 # Workflow:
-#   1. Open a PR adding an entry below with `doi: pending` (or supply your own existing DOI).
-#      The verification gate (.github/workflows/verify-submission.yml) builds the repository
-#      at `commit`, audits axioms, and checks `blueprint_url`.
-#   2. After the PR merges, .github/workflows/mint-note-doi.yml stamps `posted` (America/Chicago)
-#      and—for entries with a placeholder DOI (`pending`, `TBD`, `10.5281/zenodo.PENDING`) or an
-#      updated `commit` on an AFTS-managed record—archives the pinned GitHub commit tarball (plus
-#      `blueprint.pdf` if reachable and any opt-in `corrected_pdf_path`) on Zenodo and commits
-#      `doi`, `zenodo_id`, and `doi_commit` back to this file. Don't set `posted`, `zenodo_id`,
-#      or `doi_commit` yourself.
-#   3. Optional blue-text companions: use `corrected_paper_url` to link an author-hosted
+#   1. Open a PR adding an entry below (supply an existing `doi` or `arxiv` if you have one,
+#      omit both for AFTS listing only, or set `zenodo_opt_in: true` and `ai_disclosure` to
+#      request an opt-in Zenodo DOI). The verification gate (.github/workflows/verify-submission.yml)
+#      builds the repository at `commit`, audits axioms, and checks `blueprint_url`.
+#   2. After the PR merges, .github/workflows/stamp-posted-dates.yml stamps `posted` (America/Chicago)
+#      and redeploys the portal. Merging does NOT automatically mint a Zenodo DOI.
+#   3. For opted-in entries (`zenodo_opt_in: true`, non-empty `ai_disclosure`, no existing `doi`),
+#      a maintainer manually runs `.github/workflows/mint-note-doi.yml` (`workflow_dispatch`,
+#      defaulting to `dry_run: true`) after checking author consent, human semantic alignment,
+#      references, and Zenodo's content policy. On a live run, it archives the pinned GitHub commit
+#      tarball (plus `blueprint.pdf` if reachable and any opt-in `corrected_pdf_path`) on Zenodo and
+#      commits `doi`, `zenodo_id`, and `doi_commit` back to this file. Don't set `posted`,
+#      `zenodo_id`, or `doi_commit` yourself.
+#   4. Optional blue-text companions: use `corrected_paper_url` to link an author-hosted
 #      unformatted blue-text PDF (personal site / arXiv, no redistribution by AFTS), or
 #      `corrected_pdf_path` for an unformatted blue-text PDF / standalone errata companion you
 #      have rights to archive openly on Zenodo (never a publisher's typeset Version of Record).

@@ -1,5 +1,5 @@
 name: Submit a Verified Note to AFTS (Tier 3)
-description: Submit a short Lean-verified note (a gap, correction or small extension to Bohner & Peterson) for listing in `notes.yml` and a Zenodo DOI.
+description: Submit a short Lean-verified note (a gap, correction, or small extension to Bohner & Peterson) for listing in `notes.yml` (with an optional Zenodo DOI).
 title: "[AFTS Note] "
 labels: ["afts-note"]
 body:
@@ -8,8 +8,12 @@ body:
       value: |
         **Tier 3 notes** are short, Lean-verified contributions that are not standalone research papers:
         they fill a gap in Bohner & Peterson Chapters 1–8, correct existing material, or record a small new result.
-        Each note lives in its own public repository with a human-readable PDF. After verification, AFTS deposits
-        the PDF on Zenodo and mints a citable DOI for it. AFTS claims **zero copyright** and imposes **zero embargo**.
+        Each note lives in its own public repository with a human-readable PDF.
+
+        **Listing vs. Zenodo DOI:** Merging your verified submission lists the note on AFTS (`timescales.org`).
+        Zenodo archival and DOI minting are **opt-in and maintainer-triggered** — you may supply an existing DOI or
+        arXiv preprint, list without a DOI, or opt in below (with an explicit AI-use disclosure, including "None"
+        if no AI tools were used). AFTS claims **zero copyright** and imposes **zero embargo**.
 
   - type: input
     id: title
@@ -22,8 +26,8 @@ body:
   - type: input
     id: authors
     attributes:
-      label: Authors (and ORCID iDs, optional)
-      description: Comma-separated. Add ORCID iDs in parentheses if you want them on the Zenodo record.
+      label: Human Authors (and ORCID iDs, optional)
+      description: Comma-separated human authors only (per Zenodo policy, AI/LLM tools cannot be listed as authors or contributors). Add ORCID iDs in parentheses if desired.
       placeholder: "Jane Doe (0000-0002-1825-0097), John Roe"
     validations:
       required: true
@@ -60,7 +64,7 @@ body:
     id: commit
     attributes:
       label: Pinned Git Commit SHA
-      description: Full 40-character commit hash to verify. The DOI is minted for the PDF at this commit.
+      description: Full 40-character commit hash to verify.
       placeholder: "0123456789abcdef0123456789abcdef01234567"
     validations:
       required: true
@@ -72,6 +76,55 @@ body:
       placeholder: "paper/note.pdf"
     validations:
       required: true
+
+  - type: input
+    id: doi
+    attributes:
+      label: Existing DOI (Optional)
+      description: Leave blank if you do not have an existing DOI (or if you are opting into an AFTS-minted Zenodo DOI below).
+      placeholder: "10.5281/zenodo.XXXXXXX"
+    validations:
+      required: false
+
+  - type: input
+    id: arxiv
+    attributes:
+      label: Existing arXiv Identifier or URL (Optional)
+      description: Optional arXiv ID (e.g., `2601.12345`) or abstract URL if the note is posted on arXiv.
+      placeholder: "2601.12345"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: zenodo_opt_in
+    attributes:
+      label: Request Opt-In Zenodo DOI Minting?
+      description: Zenodo DOIs are optional and minted manually by maintainers after checking consent, human review, references, and Zenodo's policies.
+      options:
+        - "No — list on AFTS only (I have my own DOI/arXiv preprint or do not need an AFTS Zenodo DOI)"
+        - "Yes — request an opt-in Zenodo DOI (`zenodo_opt_in: true`; requires `ai_disclosure` below)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ai_usage
+    attributes:
+      label: AI / LLM Tool Usage
+      description: Indicate whether AI/LLM tools were used in proof development, Lean formalization, or companion PDF preparation.
+      options:
+        - "No AI/LLM tools were used"
+        - "AI/LLM tools were used as assistance (described below; human-reviewed)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: ai_disclosure
+    attributes:
+      label: AI Assistance Disclosure (`ai_disclosure`)
+      description: Required if requesting a Zenodo DOI (and encouraged for all submissions). If no AI/LLM tools were used, write `None — no AI/LLM tools were used in this work.` Otherwise, briefly describe which AI tools assisted with proofs, Lean code, or prose and confirm human review. Per Zenodo policy, raw/unreviewed AI-generated papers are not eligible for Zenodo archival.
+      placeholder: "None — no AI/LLM tools were used in proof development, Lean formalization, or manuscript preparation."
+    validations:
+      required: false
 
   - type: dropdown
     id: code_license
@@ -89,7 +142,7 @@ body:
     id: text_license
     attributes:
       label: PDF / Exposition License
-      description: This license is recorded on the Zenodo deposit.
+      description: Recorded on the Zenodo deposit if you opt in.
       options:
         - "CC-BY-4.0 (Recommended)"
         - "CC0-1.0"
@@ -101,7 +154,7 @@ body:
     id: abstract
     attributes:
       label: Abstract
-      description: Three to six sentences. This becomes the description of the Zenodo record.
+      description: Three to six sentences. Used on the AFTS portal (and in the Zenodo record description if opting in).
     validations:
       required: true
 
@@ -120,9 +173,9 @@ body:
       options:
         - label: My repository imports `timescales-lean/TimeScales` and compiles cleanly (`lake build`, 0 `sorry`s, no custom axioms).
           required: true
-        - label: The PDF at the pinned commit is the final version I want deposited. I understand a DOI is permanent and cannot be deleted; later changes get a new Zenodo version.
-          required: true
         - label: I understand AFTS certifies only machine compilation at the pinned commit and does not constitute mathematical peer review or endorsement.
           required: true
-        - label: I retain 100% copyright and agree to AFTS depositing the PDF on Zenodo under the license chosen above, listing me as author.
+        - label: Only human authors are listed above; all authors retain 100% copyright and consent to listing on AFTS.
           required: true
+        - label: "(Required only if requesting a Zenodo DOI) A human has verified semantic alignment between the Lean declarations and prose statements, checked all bibliographic references in the PDF, accurately disclosed AI/LLM usage (including 'None' if unused) in both `ai_disclosure` and the PDF as applicable, and confirmed compliance with Zenodo's policies and open-license deposit terms."
+          required: false
