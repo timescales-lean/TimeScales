@@ -4,7 +4,8 @@ A Tier 3 note is a short, Lean-verified contribution that does not warrant a sta
 paper: it proves a result that Bohner & Peterson state without proof, corrects a statement in
 Chapters 1–8, or records a small extension. It lives in its own repository, depends on
 [`timescales-lean/TimeScales`](https://github.com/timescales-lean/TimeScales), and is never merged
-into it. Once verified, AFTS deposits the note's PDF on Zenodo and mints a citable DOI.
+into it. Once verified and merged, it is listed on AFTS; authors may link an existing DOI/arXiv
+preprint or opt into a maintainer-triggered Zenodo DOI.
 
 ## Layout
 
@@ -27,8 +28,9 @@ into it. Once verified, AFTS deposits the note's PDF on Zenodo and mints a citab
    ```
 4. Write `paper/note.tex`, compile it, and commit `paper/note.pdf`.
 5. Open a [Note Submission Issue](https://github.com/timescales-lean/TimeScales/issues/new?template=submit-note.yml)
-   (or a PR adding an entry with `doi: pending` to `notes.yml`) with the full commit SHA.
+   (or a PR adding an entry to `notes.yml`) with the full 40-character commit SHA.
 
-After the entry is merged, AFTS deposits the PDF at that commit on Zenodo under your name and
-chosen license and writes the DOI back to `notes.yml`. A DOI is permanent; to revise the note,
-change the pinned commit and a new Zenodo version is published. You retain 100% copyright.
+Listing on AFTS is separate from Zenodo archival. Supply an existing `doi` or `arxiv` ID if you
+have one, omit both for AFTS listing only, or set `zenodo_opt_in: true` together with
+`ai_disclosure` (state `"None"` if no AI tools were used) and complete the PR checklist to request
+a maintainer-triggered Zenodo DOI under your name and chosen open license. You retain 100% copyright.

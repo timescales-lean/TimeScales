@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
-"""Deposit Tier 3 note PDFs on Zenodo and write the minted DOIs back to `notes.yml`.
+"""Opt-in, maintainer-triggered Zenodo depositor for a single AFTS Tier 3 note (`notes.yml`).
 
-For every entry of `notes.yml` that
+Given an explicit `--note-id` (e.g., `AFTS-N-2026-013`), this script runs fail-fast
+preflight checks before touching the Zenodo API:
 
-* has `doi: pending`, or
-* already has a `zenodo_id` but a `commit` different from its recorded `doi_commit`,
+  1. The entry exists in `notes.yml`.
+  2. `zenodo_opt_in` is explicitly `true`.
+  3. `doi` is not already populated (non-placeholder).
+  4. `ai_disclosure` is present and non-empty (required for all Zenodo deposits).
+  5. The referenced PDF (`pdf_path`) exists at the pinned `commit` and starts with `%PDF-`.
 
-this script downloads the PDF at `pdf_path` from the note repository at the pinned `commit`,
-creates a Zenodo deposition (or a new version of the existing one), uploads the PDF, sets the
-metadata, publishes it, and records `doi`, `zenodo_id` and `doi_commit` in `notes.yml`.
+In `--dry-run` mode, all preflight checks run and the exact Zenodo JSON metadata payload
+is printed to stdout without reading `ZENODO_TOKEN` or calling any Zenodo API endpoint.
+In live mode, the PDF is uploaded and published on Zenodo and `doi`, `zenodo_id`, and
+`doi_commit` are written back to `notes.yml`.
 
 Environment:
-  ZENODO_TOKEN      Personal access token with scopes `deposit:write` and `deposit:actions`.
+  ZENODO_TOKEN      Personal access token with scopes `deposit:write` and `deposit:actions`
+                    (required in live mode; unused in `--dry-run`).
   ZENODO_ENV        `production` to mint real DOIs on zenodo.org; anything else (the default)
                     uses sandbox.zenodo.org, whose DOIs are test DOIs.
-  ZENODO_COMMUNITY  Optional Zenodo community identifier to submit each record to.
-
-`--dry-run` prints the metadata that would be sent and changes nothing.
+  ZENODO_COMMUNITY  Optional Zenodo community identifier to submit the record to.
+                    Omitted cleanly from metadata when unset.
 
 Published DOIs are permanent: Zenodo does not let a published record be deleted by its owner.
 """
@@ -46,7 +51,8 @@ API = {
     "sandbox": "https://sandbox.zenodo.org/api",
 }
 USER_AGENT = "AFTS-DOI-Bot/1.0 (+https://timescales.org)"
-SANDBOX_DOI_PREFIX = "10.5072/"  # DataCite test prefix used by sandbox.zenodo.org
+PLACEHOLDER_DOIS = {"", "pending"}
+NO_AI_SHORTHANDS = {"none", "none.", "no ai", "no ai.", "no ai used", "no ai used.", "n/a"}
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 RETRY_DELAYS = (5, 15, 30, 60)
 
@@ -120,18 +126,114 @@ def api_json(method: str, url: str, token: str, payload: Any | None = None) -> A
     return _request(method, url, token, data, "application/json" if data is not None else None)
 
 
-def fetch_pdf(repo_url: str, commit: str, pdf_path: str) -> bytes:
-    m = re.match(r"^https://github\.com/([^/]+)/([^/]+?)/?$", repo_url)
+def fetch_pdf(repo_url: str, commit: str, pdf_path: str) -> tuple[str, bytes]:
+    m = re.match(r"^https://github\.com/([^/]+)/([^/]+?)(?:\.git)?/?$", repo_url.strip())
     if not m:
         raise ValueError(f"Unsupported repo_url `{repo_url}`")
     owner, repo = m.group(1), m.group(2)
-    url = f"https://raw.githubusercontent.com/{owner}/{repo}/{commit}/{pdf_path}"
+    rel = pdf_path.strip().lstrip("/")
+    url = f"https://raw.githubusercontent.com/{owner}/{repo}/{commit}/{rel}"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        blob = resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            blob = resp.read()
+    except urllib.error.HTTPError as exc:
+        raise ValueError(f"PDF not found at {url} (HTTP {exc.code})") from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise ValueError(f"Failed to fetch PDF at {url}: {exc}") from exc
     if not blob.startswith(b"%PDF-"):
-        raise ValueError(f"{url} is not a PDF")
-    return blob
+        raise ValueError(f"{url} is not a valid PDF file")
+    return pathlib.PurePosixPath(rel).name, blob
+
+
+def read_local_pdf(local_repo: pathlib.Path, pdf_path: str) -> tuple[str, bytes]:
+    rel = pdf_path.strip().lstrip("/")
+    root = local_repo.resolve()
+    target = (root / rel).resolve()
+    try:
+        target.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(f"`pdf_path` `{pdf_path}` points outside `{root}`") from exc
+    if not target.is_file():
+        raise ValueError(f"Referenced PDF `{pdf_path}` not found in `{root}`")
+    blob = target.read_bytes()
+    if not blob.startswith(b"%PDF-"):
+        raise ValueError(f"`{target}` is not a valid PDF file")
+    return pathlib.PurePosixPath(rel).name, blob
+
+
+# --------------------------------------------------------------------------------------------
+# Preflight guards
+
+
+def is_populated_doi(entry: dict[str, Any]) -> bool:
+    doi = str(entry.get("doi") or "").strip()
+    return bool(doi) and doi.lower() not in PLACEHOLDER_DOIS
+
+
+def format_ai_disclosure(raw: str) -> str:
+    text = " ".join(raw.split())
+    if text.lower() in NO_AI_SHORTHANDS:
+        return (
+            "No AI or LLM tools were used in the proof development, Lean formalization, "
+            "or companion manuscript. The human author(s) take full scholarly responsibility "
+            "for this record."
+        )
+    return text
+
+
+def normalize_arxiv_id(raw: str) -> str:
+    val = raw.strip()
+    m = re.match(r"^https?://arxiv\.org/abs/(.+?)/?$", val, re.IGNORECASE)
+    if m:
+        val = m.group(1)
+    if val.lower().startswith("arxiv:"):
+        val = val[6:]
+    return val.strip()
+
+
+def preflight_check(
+    entries: list[dict[str, Any]],
+    note_id: str,
+    *,
+    notes_path: pathlib.Path,
+    local_repo: pathlib.Path | None = None,
+) -> tuple[dict[str, Any], str, bytes]:
+    """Validate all opt-in, metadata, and PDF guards before touching Zenodo."""
+    entry = next((e for e in entries if str(e.get("id", "")).strip() == note_id), None)
+    if entry is None:
+        raise ValueError(f"AFTS ID `{note_id}` was not found in `{notes_path}`.")
+
+    if entry.get("zenodo_opt_in") is not True:
+        raise ValueError(
+            f"`{note_id}` does not have `zenodo_opt_in: true` "
+            "(Zenodo DOI minting is strictly opt-in)."
+        )
+
+    if is_populated_doi(entry):
+        raise ValueError(
+            f"`{note_id}` already has a populated DOI (`{entry.get('doi')}`); "
+            "refusing to mint a duplicate DOI."
+        )
+
+    ai_raw = entry.get("ai_disclosure")
+    if not isinstance(ai_raw, str) or len(ai_raw.strip()) < 4:
+        raise ValueError(
+            f"`{note_id}` is missing a non-empty `ai_disclosure` "
+            "(required for all Zenodo deposits; state 'None' if no AI tools were used, "
+            "or describe AI assistance and confirm human review)."
+        )
+
+    pdf_path = str(entry.get("pdf_path") or "").strip()
+    if not pdf_path or not pdf_path.lower().endswith(".pdf"):
+        raise ValueError(f"`{note_id}` is missing a valid `.pdf` `pdf_path`.")
+
+    if local_repo is not None:
+        filename, pdf_bytes = read_local_pdf(local_repo, pdf_path)
+    else:
+        filename, pdf_bytes = fetch_pdf(str(entry["repo_url"]), str(entry["commit"]), pdf_path)
+
+    return entry, filename, pdf_bytes
 
 
 # --------------------------------------------------------------------------------------------
@@ -169,18 +271,39 @@ def build_metadata(entry: dict[str, Any], community: str | None) -> dict[str, An
         "correction": "corrects",
         "extension": "extends",
     }.get(str(entry.get("kind")), "relates to")
+    ai_text = format_ai_disclosure(str(entry.get("ai_disclosure") or ""))
     description = (
         f"<p>{html.escape(' '.join(str(entry['abstract']).split()))}</p>"
         f"<p>This note {kind_label} Bohner &amp; Peterson, <em>Dynamic Equations on Time "
         f"Scales</em> (Birkhäuser, 2001), {html.escape(str(entry['bp_reference']))}. Its results are verified in "
-        f'Lean 4 in <a href="{repo_url}/tree/{commit}">{repo_url}</a> at commit '
-        f"<code>{commit[:10]}</code>, on top of the TimeScales library.</p>"
-        f'<p>Listed in the Archive of Formalized Time Scales as {entry["id"]} '
-        f'(<a href="{SITE_ARCHIVE_URL}#{entry["id"]}">{SITE_ARCHIVE_URL}#{entry["id"]}</a>). '
+        f'Lean 4 in <a href="{html.escape(repo_url)}/tree/{html.escape(commit)}">{html.escape(repo_url)}</a> at commit '
+        f"<code>{html.escape(commit[:10])}</code>, on top of the TimeScales library.</p>"
+        f'<p>Listed in the Archive of Formalized Time Scales as {html.escape(str(entry["id"]))} '
+        f'(<a href="{SITE_ARCHIVE_URL}#{html.escape(str(entry["id"]))}">{SITE_ARCHIVE_URL}#{html.escape(str(entry["id"]))}</a>). '
         "AFTS certifies only that the Lean code compiles with no sorry and standard axioms; "
         "it is not peer review.</p>"
+        f"<p><strong>AI Assistance Disclosure:</strong> {html.escape(ai_text)}</p>"
     )
     keywords = list(dict.fromkeys(list(entry.get("keywords") or []) + ["AFTS", "Lean 4", "time scales"]))
+    related: list[dict[str, str]] = [
+        {
+            "identifier": f"{repo_url}/tree/{commit}",
+            "relation": "isSupplementedBy",
+            "resource_type": "software",
+        },
+        {"identifier": BP_DOI, "relation": "references", "resource_type": "publication-book"},
+    ]
+    if entry.get("arxiv"):
+        arxiv_id = normalize_arxiv_id(str(entry["arxiv"]))
+        if arxiv_id:
+            related.append(
+                {
+                    "identifier": f"arXiv:{arxiv_id}",
+                    "relation": "isIdenticalTo",
+                    "resource_type": "publication-preprint",
+                }
+            )
+
     metadata: dict[str, Any] = {
         "upload_type": "publication",
         "publication_type": entry.get("publication_type", "technicalnote"),
@@ -193,14 +316,7 @@ def build_metadata(entry: dict[str, Any], community: str | None) -> dict[str, An
         "publication_date": dt.date.today().isoformat(),
         "version": commit[:7],
         "notes": f"AFTS identifier {entry['id']}. Bohner & Peterson reference: {entry['bp_reference']}.",
-        "related_identifiers": [
-            {
-                "identifier": f"{repo_url}/tree/{commit}",
-                "relation": "isSupplementedBy",
-                "resource_type": "software",
-            },
-            {"identifier": BP_DOI, "relation": "references", "resource_type": "publication-book"},
-        ],
+        "related_identifiers": related,
     }
     if community:
         metadata["communities"] = [{"identifier": community}]
@@ -212,19 +328,14 @@ def build_metadata(entry: dict[str, Any], community: str | None) -> dict[str, An
 
 
 def deposit(
-    entry: dict[str, Any], api: str, token: str, community: str | None, new_record: bool
+    entry: dict[str, Any],
+    filename: str,
+    pdf: bytes,
+    api: str,
+    token: str,
+    community: str | None,
 ) -> tuple[str, int]:
-    pdf = fetch_pdf(str(entry["repo_url"]), str(entry["commit"]), str(entry["pdf_path"]))
-    filename = pathlib.PurePosixPath(str(entry["pdf_path"])).name
-
-    if entry.get("zenodo_id") and not new_record:
-        resp = api_json("POST", f"{api}/deposit/depositions/{entry['zenodo_id']}/actions/newversion", token)
-        draft = api_json("GET", resp["links"]["latest_draft"], token)
-        for f in draft.get("files", []):
-            api_json("DELETE", f["links"]["self"], token)
-    else:
-        draft = api_json("POST", f"{api}/deposit/depositions", token, {})
-
+    draft = api_json("POST", f"{api}/deposit/depositions", token, {})
     draft_id = int(draft["id"])
     try:
         bucket = draft["links"]["bucket"]
@@ -269,12 +380,12 @@ def write_back(path: pathlib.Path, note_id: str, doi: str, zenodo_id: int, commi
         f"{indent}zenodo_id: {zenodo_id}\n",
         f'{indent}doi_commit: "{commit}"\n',
     ]
-    if doi_idx is None:
-        block[1:1] = new
-    else:
+    if doi_idx is not None:
         block[doi_idx : doi_idx + 1] = new
-    # A minted note has passed the verification gate and been merged, so it is no longer
-    # "in review". Leave "archived" alone.
+    else:
+        anchor = next((i for i, l in enumerate(block) if l.startswith(f"{indent}pdf_path:")), None)
+        insert_at = anchor + 1 if anchor is not None else 1
+        block[insert_at:insert_at] = new
     block = [
         re.sub(rf"^({indent}status:\s*)\"?in-review\"?\s*$", r"\1verified", l.rstrip("\n")) + "\n"
         if re.match(rf"^{indent}status:", l)
@@ -285,63 +396,63 @@ def write_back(path: pathlib.Path, note_id: str, doi: str, zenodo_id: int, commi
     path.write_text("".join(lines), encoding="utf-8")
 
 
-def is_sandbox_doi(entry: dict[str, Any]) -> bool:
-    return str(entry.get("doi", "")).startswith(SANDBOX_DOI_PREFIX)
-
-
-def needs_deposit(entry: dict[str, Any], env: str = "sandbox") -> bool:
-    if str(entry.get("doi", "")).strip() == "pending":
-        return True
-    if env == "production" and is_sandbox_doi(entry):
-        # A test DOI from sandbox.zenodo.org: mint the real one.
-        return True
-    if env == "sandbox" and not is_sandbox_doi(entry):
-        # Never touch a real DOI from the sandbox.
-        return False
-    return bool(entry.get("zenodo_id")) and str(entry.get("doi_commit", "")) != str(entry.get("commit", ""))
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--notes", type=pathlib.Path, default=pathlib.Path("notes.yml"))
-    parser.add_argument("--note-id", default=None, help="Only process this entry.")
-    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--note-id", required=True, help="AFTS Tier 3 note ID to process (e.g. AFTS-N-2026-013).")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate preflight guards and print exact Zenodo JSON metadata without calling Zenodo.",
+    )
+    parser.add_argument(
+        "--local-repo",
+        type=pathlib.Path,
+        default=None,
+        help="Optional local repository path for verifying `pdf_path` offline.",
+    )
     args = parser.parse_args()
 
+    note_id = args.note_id.strip()
     env = "production" if os.environ.get("ZENODO_ENV", "").strip().lower() == "production" else "sandbox"
     api = API[env]
     data = yaml.safe_load(args.notes.read_text(encoding="utf-8")) or {}
-    entries = [e for e in data.get("notes", []) if needs_deposit(e, env)]
-    if args.note_id:
-        entries = [e for e in entries if e.get("id") == args.note_id]
-    if not entries:
-        print("No notes need a DOI.")
-        return 0
+    entries = data.get("notes", [])
+
+    try:
+        entry, filename, pdf_bytes = preflight_check(
+            entries, note_id, notes_path=args.notes, local_repo=args.local_repo
+        )
+    except ValueError as exc:
+        print(f"::error::Preflight failed: {exc}", file=sys.stderr)
+        return 1
+
     community = os.environ.get("ZENODO_COMMUNITY", "").strip() or None
-    token = os.environ.get("ZENODO_TOKEN", "").strip()
+    payload = {"metadata": build_metadata(entry, community)}
 
     if args.dry_run:
-        for e in entries:
-            new_record = not e.get("zenodo_id") or (env == "production" and is_sandbox_doi(e))
-            print(f"# {e['id']} -> {api} ({'new record' if new_record else 'new version'})")
-            print(json.dumps(build_metadata(e, community), indent=2, ensure_ascii=False))
-        return 0
-    if not token:
-        print("ZENODO_TOKEN is not set; skipping DOI minting.", file=sys.stderr)
+        print(
+            f"# DRY RUN: {note_id} -> {api} | PDF: {filename} ({len(pdf_bytes) / 1024:.0f} KB) "
+            f"| community: {community or '(none)'}",
+            file=sys.stderr,
+        )
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
         return 0
 
-    failures = 0
-    for e in entries:
-        try:
-            new_record = not e.get("zenodo_id") or (env == "production" and is_sandbox_doi(e))
-            doi, zid = deposit(e, api, token, community, new_record)
-        except Exception as exc:  # noqa: BLE001
-            failures += 1
-            print(f"::error::{e['id']}: {exc}", file=sys.stderr)
-            continue
-        write_back(args.notes, str(e["id"]), doi, zid, str(e["commit"]))
-        print(f"{e['id']}: minted {doi} (Zenodo {env} record {zid})")
-    return 1 if failures else 0
+    token = os.environ.get("ZENODO_TOKEN", "").strip()
+    if not token:
+        print("::error::ZENODO_TOKEN is not set; refusing live Zenodo deposit.", file=sys.stderr)
+        return 1
+
+    try:
+        doi, zid = deposit(entry, filename, pdf_bytes, api, token, community)
+    except Exception as exc:  # noqa: BLE001
+        print(f"::error::{note_id}: {exc}", file=sys.stderr)
+        return 1
+
+    write_back(args.notes, note_id, doi, zid, str(entry["commit"]))
+    print(f"{note_id}: minted {doi} (Zenodo {env} record {zid}; file: {filename})")
+    return 0
 
 
 if __name__ == "__main__":

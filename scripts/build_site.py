@@ -14,6 +14,7 @@ import datetime as dt
 import html
 import json
 import pathlib
+import re
 import shutil
 import urllib.parse
 from typing import Any
@@ -421,6 +422,23 @@ def count_core_lines(root: pathlib.Path) -> tuple[int, int]:
     return len(files), total
 
 
+def normalize_arxiv(raw: Any) -> tuple[str, str] | None:
+    """Return `(arXiv_id, https://arxiv.org/abs/...)` if `raw` is non-empty, else None."""
+    val = str(raw or "").strip()
+    if not val:
+        return None
+    m = re.match(r"^https?://arxiv\.org/abs/(.+?)/?$", val, re.IGNORECASE)
+    if m:
+        aid = m.group(1).strip()
+    elif val.lower().startswith("arxiv:"):
+        aid = val[6:].strip()
+    else:
+        aid = val
+    if not aid:
+        return None
+    return aid, f"https://arxiv.org/abs/{aid}"
+
+
 def note_bibtex(n: dict[str, Any]) -> str:
     authors = " and ".join(
         a if "," in a else f"{a.split()[-1]}, {' '.join(a.split()[:-1])}" for a in n.get("authors", [])
@@ -433,10 +451,17 @@ def note_bibtex(n: dict[str, Any]) -> str:
         f"  year         = {{{n.get('year', '')}}},",
         f"  howpublished = {{Archive of Formalized Time Scales, {n['id']}}},",
     ]
-    doi = str(n.get("doi", ""))
-    if doi and doi != "pending":
+    doi = str(n.get("doi") or "").strip()
+    arxiv_info = normalize_arxiv(n.get("arxiv"))
+    if doi and doi.lower() != "pending":
         lines.append(f"  doi          = {{{doi}}},")
         lines.append(f"  url          = {{https://doi.org/{doi}}},")
+    if arxiv_info:
+        aid, aurl = arxiv_info
+        lines.append(f"  eprint       = {{{aid}}},")
+        lines.append("  archivePrefix = {arXiv},")
+        if not (doi and doi.lower() != "pending"):
+            lines.append(f"  url          = {{{aurl}}},")
     lines.append(f"  note         = {{Lean 4 formalization: {n['repo_url']}}}")
     lines.append("}")
     return "\n".join(lines)
@@ -476,14 +501,34 @@ def render_paper_entry(
     )
     tier_badge = '<span class="badge">Tier 2 · Paper</span>' if show_tier_badge else ""
     posted_meta = f'<span class="meta-sep" aria-hidden="true">·</span><span>{esc(posted_short)}</span>' if posted_short else ""
-    doi_raw = str(p.get("doi", "pending")).strip()
-    is_pending_doi = doi_raw.lower() in {"", "pending", "tbd", "10.5281/zenodo.pending"}
-    if is_pending_doi:
-        doi_meta = '<span class="badge">DOI pending</span>'
-        doi_drawer = "<code>pending</code>"
-    else:
+    doi_raw = str(p.get("doi") or "").strip()
+    is_placeholder_doi = doi_raw.lower() in {"", "pending", "tbd", "10.5281/zenodo.pending"}
+    if not is_placeholder_doi:
         doi_meta = f'<a class="badge badge-mono" href="https://doi.org/{esc(doi_raw)}">DOI {esc(doi_raw)}</a>'
         doi_drawer = f'<a href="https://doi.org/{esc(doi_raw)}"><code>{esc(doi_raw)}</code></a>'
+    elif p.get("zenodo_opt_in") is True or doi_raw.lower() in {"pending", "tbd", "10.5281/zenodo.pending"}:
+        doi_meta = '<span class="badge">Zenodo DOI requested</span>'
+        doi_drawer = "<code>requested</code>"
+    else:
+        doi_meta = ""
+        doi_drawer = "none"
+    arxiv_info = normalize_arxiv(p.get("arxiv"))
+    arxiv_meta = (
+        f'<a class="badge badge-mono" href="{esc(arxiv_info[1])}">arXiv:{esc(arxiv_info[0])}</a>'
+        if arxiv_info
+        else ""
+    )
+    arxiv_btn = (
+        f'<a class="btn btn-sm" href="{esc(arxiv_info[1])}">arXiv ↗</a>'
+        if arxiv_info
+        else ""
+    )
+    ai_disc = str(p.get("ai_disclosure") or "").strip()
+    ai_disc_html = (
+        f"<p><strong>AI assistance disclosure:</strong> {esc(ai_disc)}</p>"
+        if ai_disc
+        else ""
+    )
     search_blob = " ".join(
         [
             pid,
@@ -492,6 +537,7 @@ def render_paper_entry(
             venue,
             year,
             doi_raw,
+            arxiv_info[0] if arxiv_info else "",
             str(p.get("summary", "")),
             str(p.get("notes", "")),
             "tier 2 paper",
@@ -531,6 +577,7 @@ def render_paper_entry(
     <span class="meta-sep" aria-hidden="true">·</span>
     <span>TimeScales v{esc(p.get('timescales_version', '0.1.0'))}</span>
     {doi_meta}
+    {arxiv_meta}
   </div>
   <h3 class="entry-title">{esc(p['title'])}</h3>
   <p class="entry-authors"><strong>{esc(authors)}</strong>{f' · {esc(venue)}' if venue else ''}</p>
@@ -540,6 +587,7 @@ def render_paper_entry(
     {docs_btn}
     {corrected_url_btn}
     {corrected_pdf_btn}
+    {arxiv_btn}
     <a class="btn btn-sm" href="{esc(p['repo_url'])}">Repository ↗</a>
     <a class="btn btn-sm" href="{esc(p['paper_url'])}">Published Paper ↗</a>
   </div>
@@ -548,6 +596,7 @@ def render_paper_entry(
       <summary>Verification &amp; Formalization Notes</summary>
       <div class="drawer-body">
         <p>{esc(p.get('notes', ''))}</p>
+        {ai_disc_html}
         <p class="drawer-meta">
           Pinned commit: <code>{esc(commit_short)}</code> · DOI: {doi_drawer} ·
           Code: <code>{esc(p.get('code_license', 'Apache-2.0'))}</code> ·
@@ -578,16 +627,39 @@ def render_note_entry(
     repo_url = str(n["repo_url"]).rstrip("/")
     commit = str(n.get("commit", ""))
     pdf_url = f"{repo_url}/blob/{commit}/{n['pdf_path']}"
-    doi = str(n.get("doi", "pending"))
+    doi = str(n.get("doi") or "").strip()
+    has_doi = bool(doi) and doi.lower() != "pending"
 
-    if doi and doi != "pending":
+    if has_doi:
         doi_meta = f'<a class="badge badge-mono" href="https://doi.org/{esc(doi)}">DOI {esc(doi)}</a>'
         doi_btn = f'<a class="btn btn-primary btn-sm" href="https://doi.org/{esc(doi)}">Read PDF (DOI) ↗</a>'
         pdf_btn = f'<a class="btn btn-sm" href="{esc(pdf_url)}">PDF on GitHub ↗</a>'
     else:
-        doi_meta = '<span class="badge">DOI pending</span>'
+        doi_meta = (
+            '<span class="badge">Zenodo DOI requested</span>'
+            if (n.get("zenodo_opt_in") is True or doi.lower() == "pending")
+            else ""
+        )
         doi_btn = ""
         pdf_btn = f'<a class="btn btn-primary btn-sm" href="{esc(pdf_url)}">Read PDF ↗</a>'
+
+    arxiv_info = normalize_arxiv(n.get("arxiv"))
+    arxiv_meta = (
+        f'<a class="badge badge-mono" href="{esc(arxiv_info[1])}">arXiv:{esc(arxiv_info[0])}</a>'
+        if arxiv_info
+        else ""
+    )
+    arxiv_btn = (
+        f'<a class="btn btn-sm" href="{esc(arxiv_info[1])}">arXiv ↗</a>'
+        if arxiv_info
+        else ""
+    )
+    ai_disc = str(n.get("ai_disclosure") or "").strip()
+    ai_disc_html = (
+        f"<p><strong>AI assistance disclosure:</strong> {esc(ai_disc)}</p>"
+        if ai_disc
+        else ""
+    )
 
     bp_btn = (
         f'<a class="btn btn-sm" href="{esc(n["blueprint_url"])}">Blueprint ↗</a>'
@@ -606,6 +678,7 @@ def render_note_entry(
             bp_ref,
             year,
             doi,
+            arxiv_info[0] if arxiv_info else "",
             str(n.get("abstract", "")),
             str(n.get("notes", "")),
             " ".join(str(k) for k in (n.get("keywords") or [])),
@@ -634,6 +707,7 @@ def render_note_entry(
     <span>B&amp;P {esc(bp_ref)}</span>
     {posted_meta}
     {doi_meta}
+    {arxiv_meta}
   </div>
   <h3 class="entry-title">{esc(n['title'])}</h3>
   <p class="entry-authors"><strong>{esc(authors)}</strong> · {esc(year)}</p>
@@ -641,6 +715,7 @@ def render_note_entry(
   <div class="entry-actions">
     {doi_btn}
     {pdf_btn}
+    {arxiv_btn}
     <a class="btn btn-sm" href="{esc(repo_url)}/tree/{esc(commit)}">Lean Repository ↗</a>
     {bp_btn}
   </div>
@@ -649,6 +724,7 @@ def render_note_entry(
       <summary>Formalization Notes</summary>
       <div class="drawer-body">
         <p>{esc(n.get('notes', ''))}</p>
+        {ai_disc_html}
         <p class="drawer-meta">
           Pinned commit: <code>{esc(commit[:10])}</code> ·
           Lean {esc(n.get('lean_version', 'v4.36.0'))} ·
@@ -708,9 +784,12 @@ def build_index(
             tier_tag = f'<span class="badge">Tier 3 · {esc(NOTE_KIND_LABELS.get(kind, kind.title()))}</span>'
             subtitle = f"<strong>{esc(authors)}</strong> · B&amp;P {esc(item.get('bp_reference', ''))}"
             blurb = str(item.get("abstract", ""))
-            doi = str(item.get("doi", "pending"))
-            if doi and doi != "pending":
+            doi = str(item.get("doi") or "").strip()
+            arxiv_info = normalize_arxiv(item.get("arxiv"))
+            if doi and doi.lower() != "pending":
                 primary_link = f'<a class="btn btn-sm" href="https://doi.org/{esc(doi)}">PDF (DOI) ↗</a>'
+            elif arxiv_info:
+                primary_link = f'<a class="btn btn-sm" href="{esc(arxiv_info[1])}">arXiv ↗</a>'
             else:
                 primary_link = f'<a class="btn btn-sm" href="{esc(href)}">View Note</a>'
 
@@ -744,7 +823,7 @@ def build_index(
   <p class="lead">
     A canonical Lean 4 formalization of Bohner &amp; Peterson's <em>Dynamic Equations on Time Scales</em>
     (Chapters 1–8 and Nabla calculus), paired with an open, machine-verified archive of research papers
-    and short notes with citable Zenodo DOIs.
+    and short notes (with optional citable Zenodo DOIs).
   </p>
   <div class="cta-row">
     <a class="btn btn-primary" href="archive.html">Browse Archive</a>
@@ -765,7 +844,7 @@ def build_index(
   </div>
   <div class="metric-cell">
     <div class="stat-value">{len(notes)}</div>
-    <div class="stat-label">Tier 3 verified notes with DOIs (<code>notes.yml</code>)</div>
+    <div class="stat-label">Tier 3 verified notes (<code>notes.yml</code>)</div>
   </div>
   <div class="metric-cell">
     <div class="stat-value">{len(community)}</div>
@@ -804,7 +883,7 @@ def build_index(
       <h3>Formalized Research Papers</h3>
       <p>
         Independent, author-owned Lean 4 repositories importing <code>TimeScales</code>, verified by CI
-        at a pinned commit with interactive <code>leanblueprint</code> graphs, automatic Zenodo archival
+        at a pinned commit with interactive <code>leanblueprint</code> graphs, optional Zenodo archival
         DOIs, and zero embargo.
       </p>
     </div>
@@ -822,7 +901,7 @@ def build_index(
       <h3>Verified Notes &amp; Errata</h3>
       <p>
         Short Lean-verified notes filling gaps, correcting hypotheses, or extending Bohner &amp; Peterson,
-        each paired with a human-readable PDF deposited on Zenodo for a permanent DOI.
+        each paired with a human-readable PDF and optional maintainer-triggered Zenodo DOI.
       </p>
     </div>
     <div class="tier-card-footer">
@@ -1095,8 +1174,8 @@ def build_tier2(
   <p class="lead">
     Standalone, author-owned Lean 4 repositories importing canonical <code>timescales-lean/TimeScales</code>
     and verified by CI at a pinned Git commit (<code>lake build</code>, 0 <code>sorry</code>s, standard axioms,
-    live <code>leanblueprint</code>). On merge, AFTS archives the pinned commit snapshot (and
-    <code>blueprint.pdf</code>, if published) on Zenodo with a permanent DOI unless you supply your own.
+    live <code>leanblueprint</code>). AFTS listing is independent of Zenodo archival: authors may link an existing
+    DOI or arXiv preprint, list without a DOI, or opt into a maintainer-triggered Zenodo DOI.
     Authors retain 100% copyright with zero publication embargo.
   </p>
   <div class="cta-row">
@@ -1207,12 +1286,13 @@ def build_tier3(
 {render_tier_nav("tier3.html", num_modules, num_papers, len(notes))}
 
 <header class="page-header page-header-compact">
-  <span class="eyebrow">Tier 3 · Verified Notes &amp; Zenodo DOIs</span>
+  <span class="eyebrow">Tier 3 · Verified Notes</span>
   <h1>Verified Notes</h1>
   <p class="lead">
     Short, Lean-verified notes that prove a result Bohner &amp; Peterson state without proof, correct a
     hypothesis or counterexample, or record a focused extension. Each note lives in its own repository with
-    a human-readable PDF deposited on Zenodo for a permanent, citable DOI.
+    a human-readable PDF; authors may link an existing DOI or arXiv preprint, list without a DOI, or opt into
+    maintainer-triggered Zenodo archival for a permanent DOI.
   </p>
   <div class="cta-row">
     <a class="btn btn-primary" href="{esc(NOTE_SUBMIT_URL)}">Submit a Verified Note</a>
@@ -1276,7 +1356,7 @@ def build_tier3(
 """
     return render_layout(
         title="Tier 3: Verified Notes",
-        description="Browse Lean-verified Tier 3 notes with permanent Zenodo DOIs in the Archive of Formalized Time Scales.",
+        description="Browse Lean-verified Tier 3 notes with optional permanent Zenodo DOIs in the Archive of Formalized Time Scales.",
         current_page="tier3.html",
         body_html=body,
         extra_scripts='<script type="module" src="assets/js/catalog.js"></script>',
@@ -1695,14 +1775,14 @@ python3 scripts/verify_submission.py \\
         <td data-label="Best For">Full research papers, preprints, or dissertation chapters building on <code>TimeScales</code></td>
         <td data-label="Repository Location">Your own public GitHub repo (copied from <code>template/</code>)</td>
         <td data-label="Required Artifacts"><code>lake build</code> (0 <code>sorry</code>s), <code>scripts/audit_axioms.lean</code>, live <code>blueprint_url</code> (HTTP 200), <code>papers.yml</code> entry</td>
-        <td data-label="Published Output">Verified listing on <a href="tier2.html">Tier 2 Papers</a> &amp; <a href="archive.html">Archive</a> + permanent <strong>Zenodo DOI</strong></td>
+        <td data-label="Published Output">Verified listing on <a href="tier2.html">Tier 2 Papers</a> &amp; <a href="archive.html">Archive</a> + optional <strong>Zenodo DOI</strong></td>
       </tr>
       <tr>
         <th><a href="tier3.html">Tier 3 · Verified Note</a></th>
         <td data-label="Best For">Short 2–8 page proofs of omitted textbook theorems, errata/counterexamples, or focused extensions</td>
         <td data-label="Repository Location">Your own public GitHub repo (copied from <code>template-note/</code>)</td>
         <td data-label="Required Artifacts"><code>lake build</code> (0 <code>sorry</code>s), <code>scripts/audit_axioms.lean</code>, committed compiled PDF (<code>paper/note.pdf</code>), <code>notes.yml</code> entry</td>
-        <td data-label="Published Output">Verified listing on <a href="tier3.html">Tier 3 Notes</a> + permanent <strong>Zenodo DOI</strong></td>
+        <td data-label="Published Output">Verified listing on <a href="tier3.html">Tier 3 Notes</a> + optional <strong>Zenodo DOI</strong></td>
       </tr>
     </tbody>
   </table>
@@ -1864,8 +1944,8 @@ python3 scripts/verify_submission.py \\
     <li>Copy <a href="{esc(GITHUB_REPO_URL)}/tree/main/template"><code>template/</code></a> into a new public GitHub repository under your personal or lab account and customize <code>lakefile.toml</code>, <code>docbuild/lakefile.toml</code>, and <code>blueprint/src/web.tex</code>.</li>
     <li><strong>Optional opt-in discovery while in progress:</strong> add the GitHub topic <code>timescales-lean</code> to appear automatically in the <a href="tier2.html#community">Active Community Projects</a> feed.</li>
     <li>Enable <strong>Settings → Pages → Source: GitHub Actions</strong> so pushes publish your live <code>/blueprint/</code> (required for HTTP 200 verification) and <code>/docs/</code>.</li>
-    <li>Commit and push your final verified revision, record its full 40-character Git commit SHA (<code>git rev-parse HEAD</code>), and open a <a href="{esc(ISSUE_SUBMIT_URL)}">Paper Submission Issue</a> (or PR adding an entry with <code>doi: pending</code> to <code>papers.yml</code>).</li>
-    <li>After verification passes and a maintainer merges the PR, AFTS automatically deposits the pinned commit source archive (plus <code>blueprint.pdf</code> if reachable) on Zenodo under your name and code license and writes the permanent DOI back to <code>papers.yml</code> (or preserves any existing DOI you supplied). Updating <code>commit</code> later mints a new Zenodo version of the same record.</li>
+    <li>Commit and push your final verified revision, record its full 40-character Git commit SHA (<code>git rev-parse HEAD</code>), and open a <a href="{esc(ISSUE_SUBMIT_URL)}">Paper Submission Issue</a> (or PR adding an entry to <code>papers.yml</code>; <code>doi</code> and <code>arxiv</code> are optional).</li>
+    <li>After verification passes and a maintainer merges the PR, AFTS publishes your verified listing and records its <code>posted</code> date. Zenodo archival is <strong>opt-in and maintainer-triggered</strong>: to request a Zenodo DOI, set <code>zenodo_opt_in: true</code> and provide <code>ai_disclosure</code> (including <code>"None"</code> if no AI tools were used) and complete the PR checklist. After a brief maintainer review, a maintainer triggers the manual Zenodo deposit workflow and records the minted DOI back in <code>papers.yml</code>.</li>
   </ol>
   <div class="callout" style="margin-block: 1.15rem 0;">
     <h4 style="margin-block: 0 0.35rem; font-size: 0.96rem;">Recommended: Provide a "Blue-Text" Corrected Edition</h4>
@@ -1886,14 +1966,14 @@ python3 scripts/verify_submission.py \\
 <div class="card" id="tier-3" style="margin-block-end: 1.15rem;">
   <div class="badge-row" style="margin-block-end: 0.45rem;">
     <span class="badge badge-brand">Tier 3</span>
-    <span class="badge">Author-owned repo + PDF + Zenodo DOI</span>
+    <span class="badge">Author-owned repo + PDF + optional Zenodo DOI</span>
   </div>
-  <h3 style="margin-block-start: 0.15rem;">Publishing a Verified Note with a Citable DOI</h3>
+  <h3 style="margin-block-start: 0.15rem;">Publishing a Verified Note (with Optional Zenodo DOI)</h3>
   <ol class="step-list">
     <li>Copy <a href="{esc(GITHUB_REPO_URL)}/tree/main/template-note"><code>template-note/</code></a> into a new public GitHub repository containing your Lean files, <code>scripts/audit_axioms.lean</code>, and your compiled human-readable PDF (e.g., <code>paper/note.pdf</code> alongside its LaTeX source).</li>
-    <li>Push the exact commit whose PDF you want deposited on Zenodo, copy its 40-character commit SHA (<code>git rev-parse HEAD</code>), and open a <a href="{esc(NOTE_SUBMIT_URL)}">Note Submission Issue</a> (or PR adding an entry with <code>doi: pending</code> to <code>notes.yml</code>).</li>
-    <li>After the verification gate passes and a maintainer merges the PR, AFTS automatically deposits the PDF at that commit on Zenodo under your name and chosen license, writes the permanent DOI back to <code>notes.yml</code>, and publishes it on <a href="tier3.html">Tier 3 Notes</a>.</li>
-    <li>To revise a note later, open a PR updating its <code>commit</code> SHA — Zenodo mints a new version of the same record while every earlier version remains citable.</li>
+    <li>Push the exact commit you want verified, copy its 40-character commit SHA (<code>git rev-parse HEAD</code>), and open a <a href="{esc(NOTE_SUBMIT_URL)}">Note Submission Issue</a> (or PR adding an entry to <code>notes.yml</code>). You may supply an existing <code>doi</code> or <code>arxiv</code> identifier, omit both for AFTS listing only, or set <code>zenodo_opt_in: true</code> with an explicit <code>ai_disclosure</code> (state <code>"None"</code> if no AI tools were used) to request a Zenodo DOI.</li>
+    <li>After the verification gate passes and a maintainer merges the PR, AFTS publishes your verified listing on <a href="tier3.html">Tier 3 Notes</a> and stamps its <code>posted</code> date.</li>
+    <li>If you opted into a Zenodo DOI and completed the PR checklist, a maintainer performs a brief check (author license consent, human semantic alignment, references, and Zenodo policy compliance) and manually triggers the Zenodo deposit workflow, which deposits the PDF under your name and chosen license and writes the permanent DOI back to <code>notes.yml</code>.</li>
   </ol>
 </div>
 
@@ -1988,14 +2068,15 @@ def build_policies() -> str:
 </section>
 
 <section class="callout" id="notes-doi-policy" aria-labelledby="h-notes">
-  <h2 id="h-notes">3. Automatic Zenodo Archival &amp; DOIs (Tier 2 &amp; Tier 3)</h2>
+  <h2 id="h-notes">3. Optional Zenodo Archival, DOIs &amp; AI-Use Policy (Tier 2 &amp; Tier 3)</h2>
   <ul>
-    <li><strong>Tier 2 formalized papers:</strong> after a paper passes verification and its PR is merged, if <code>doi</code> is a placeholder (<code>pending</code>, <code>TBD</code>, or <code>10.5281/zenodo.PENDING</code>), AFTS deposits the pinned GitHub commit source tarball (plus <code>blueprint.pdf</code> when published at <code>blueprint_url</code>, and any opt-in <code>corrected_pdf_path</code>) as a Zenodo software record under the authors' names and chosen code license, and writes the permanent DOI back to <code>papers.yml</code>. Author-supplied DOIs are left untouched.</li>
-    <li><strong>Blue-text corrected editions:</strong> authors are encouraged to provide unformatted, minimally edited "blue-text" companions marking fixes revealed by formalization. For subscription or embargoed venues, host the PDF on your personal site or arXiv and link it via <code>corrected_paper_url</code> (AFTS links without redistributing). Use <code>corrected_pdf_path</code> to include a blue-text PDF directly in the Zenodo record only for unformatted manuscripts or standalone errata companions you have the rights to archive openly—never publisher-typeset Versions of Record.</li>
-    <li><strong>Tier 3 verified notes:</strong> after a note passes verification and its PR is merged, AFTS deposits the PDF at the pinned commit on Zenodo, listing the note's authors as creators and recording the license chosen by the authors (we recommend <code>CC-BY-4.0</code>). The Zenodo record links back to the Lean repository at that commit.</li>
-    <li><strong>Copyright:</strong> authors keep 100% copyright. Deposits are made under the open license the authors choose; AFTS acquires no other rights.</li>
-    <li><strong>Permanence &amp; versioning:</strong> DOIs are permanent and published Zenodo records cannot be deleted. Updating <code>commit</code> on an AFTS-managed record publishes a new version of the same Zenodo record while every earlier version stays citable.</li>
-    <li><strong>Scope:</strong> a DOI makes an artifact permanently citable; it is not peer review. The verification scope and non-endorsement disclaimer above apply in full.</li>
+    <li><strong>AFTS listing is separate from Zenodo archival:</strong> merging a verified PR lists your Tier 2 paper or Tier 3 note on AFTS and records its <code>posted</code> date; it does <strong>not</strong> automatically deposit files on Zenodo or mint a DOI. Authors who already have a DOI or arXiv preprint — or who prefer not to archive on Zenodo — can be listed cleanly with optional <code>doi</code> or <code>arxiv</code> metadata.</li>
+    <li><strong>Opt-in, maintainer-triggered DOI minting:</strong> authors who want AFTS to mint a Zenodo DOI explicitly opt in by setting <code>zenodo_opt_in: true</code> and providing <code>ai_disclosure</code> in <code>papers.yml</code> or <code>notes.yml</code> (with no pre-existing <code>doi</code>) and completing the Optional Zenodo DOI Request checklist in the PR template. After a brief check of author consent, human semantic alignment between Lean declarations and prose statements, bibliographic references, and Zenodo policy compliance, a maintainer manually triggers the <code>workflow_dispatch</code> deposit workflow (starting with a dry-run metadata check) and records the minted DOI back in the registry.</li>
+    <li><strong>Respecting Zenodo's Generative AI &amp; Content Policies:</strong> in accordance with <a href="https://about.zenodo.org/policies/" target="_blank" rel="noopener">Zenodo's Policies &amp; Terms of Use ↗</a>, all Zenodo deposits must be grounded in genuine scholarly research conducted by human authors — raw or unreviewed AI-generated papers or surveys are not eligible for Zenodo archival. AI/LLM tools may be used as research, coding, or editing assistance, <strong>cannot</strong> be listed as authors or contributors, and must be transparently disclosed in <code>ai_disclosure</code> (which is appended directly to the Zenodo record description). Authors who used <strong>no</strong> AI/LLM tools may simply state <code>"None"</code> (or confirm that no AI tools were used). Human authors retain full scholarly and legal responsibility for all deposited content.</li>
+    <li><strong>Tier 2 formalized papers (opt-in):</strong> when triggered for an opted-in entry, AFTS deposits the pinned GitHub commit source tarball (plus <code>blueprint.pdf</code> when published at <code>blueprint_url</code>, and any author-owned <code>corrected_pdf_path</code>) as a Zenodo software record under the human authors' names and chosen code license. Author-supplied DOIs are never overwritten.</li>
+    <li><strong>Blue-text corrected editions:</strong> authors are encouraged to provide unformatted, minimally edited "blue-text" companions marking fixes revealed by formalization. For subscription or embargoed venues, host the PDF on your personal site or arXiv and link it via <code>corrected_paper_url</code> (AFTS links without redistributing). Use <code>corrected_pdf_path</code> to include a blue-text PDF directly in a Zenodo deposit only for unformatted manuscripts or standalone errata companions you have the rights to archive openly—never publisher-typeset Versions of Record.</li>
+    <li><strong>Tier 3 verified notes (opt-in):</strong> when triggered for an opted-in entry, AFTS deposits the committed PDF at <code>pdf_path</code> on Zenodo under the human authors' names and chosen open license (we recommend <code>CC-BY-4.0</code>), linking back to the Lean repository at the pinned commit.</li>
+    <li><strong>Copyright, permanence &amp; scope:</strong> authors keep 100% copyright; AFTS acquires no rights beyond executing the author-requested open-license deposit. Published Zenodo DOIs are permanent and cannot be deleted. A DOI makes an artifact permanently citable; it is not peer review, and the verification scope and non-endorsement disclaimer above apply in full.</li>
   </ul>
 </section>
 

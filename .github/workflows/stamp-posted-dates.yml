@@ -1,0 +1,58 @@
+name: Record Posted Dates
+
+# After a papers.yml or notes.yml change lands on main, record the date each new entry
+# was posted on AFTS (`posted:`, America/Chicago) and redeploy the site.
+#
+# Zenodo DOI minting is decoupled from push/merge and is strictly opt-in via the manual
+# `Mint Zenodo DOI (Manual)` workflow (.github/workflows/mint-note-doi.yml).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "papers.yml"
+      - "notes.yml"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: stamp-posted-dates
+  cancel-in-progress: false
+
+jobs:
+  stamp:
+    name: Record posted dates for new entries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Record posted dates for new entries
+        run: python3 scripts/stamp_posted_dates.py papers.yml notes.yml
+
+      - name: Commit posted dates
+        id: commit
+        run: |
+          if git diff --quiet papers.yml notes.yml; then
+            echo "No new posted dates to record."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add papers.yml notes.yml
+          git commit -m "chore(registry): record posted dates"
+          git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN do not trigger other workflows, so redeploy explicitly.
+      - name: Redeploy the site
+        if: ${{ steps.commit.outputs.pushed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

@@ -18,15 +18,19 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
    (`template/`, `template-note/`), browser sandboxes (`examples/live/`), and static portal (`site/`).
 2. **Tier 2 — Individual Formalized Papers:** Independent, author-owned repositories importing
    `TimeScales` via Lake and publishing their own `leanblueprint` dependency graphs — with **zero
-   copyright claim** and **zero publication embargo**. After merge,
-   `.github/workflows/mint-note-doi.yml` archives the pinned GitHub commit snapshot (and
-   `blueprint.pdf` if reachable) on Zenodo and records the permanent DOI in `papers.yml`
-   (`scripts/mint_paper_doi.py`), unless the author already supplied a DOI.
+   copyright claim** and **zero publication embargo**. Merging a verified PR lists the entry on AFTS
+   and stamps its `posted` date (`.github/workflows/stamp-posted-dates.yml`). Zenodo archival and
+   DOI minting are **opt-in and maintainer-triggered**: authors who want an AFTS-minted DOI set
+   `zenodo_opt_in: true` and provide `ai_disclosure` (state `"None"` if no AI tools were used),
+   after which a maintainer runs the manual `Mint Zenodo DOI (Manual)` workflow
+   (`.github/workflows/mint-note-doi.yml` -> `scripts/mint_paper_doi.py`).
 3. **Tier 3 — Verified Notes:** Short, author-owned repositories that fill a gap in Bohner & Peterson,
    correct existing material, or record a small extension, each with a human-readable PDF. They are
-   listed in `notes.yml` and verified by the same CI gate. After merge,
-   `.github/workflows/mint-note-doi.yml` deposits the PDF on Zenodo and records its DOI
-   (`scripts/mint_note_doi.py`). They are never merged into the core library.
+   listed in `notes.yml` and verified by the same CI gate. Listing on AFTS is separate from Zenodo
+   archival: authors may link an existing `doi` or `arxiv` preprint, list without a DOI, or opt in
+   (`zenodo_opt_in: true` + `ai_disclosure`) for a maintainer-triggered Zenodo DOI
+   (`.github/workflows/mint-note-doi.yml` -> `scripts/mint_note_doi.py`). They are never merged into
+   the core library.
 
 ## Core Library Structure (`TimeScales`)
 
