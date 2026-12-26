@@ -678,3 +678,83 @@ papers:
         pages   = {9076--9094},
         doi     = {10.1016/j.jfranklin.2019.07.011}
       }
+
+  - id: AFTS-2026-011
+    title: "Observer-Based Output Feedback Consensus Protocol for Double-Integrator Multi-Agent Systems under Intermittent Sampled Position Measurements"
+    authors:
+      - "Dylan Poulsen"
+      - "Michael Defoort"
+      - "Mohamed Djemai"
+    venue: "IFAC-PapersOnLine (21st IFAC World Congress), Vol. 53, No. 2, pp. 3025–3030"
+    year: 2020
+    status: verified
+    paper_url: "https://doi.org/10.1016/j.ifacol.2020.12.993"
+    repo_url: "https://github.com/drspoulsen/observer-consensus-timescales-lean"
+    commit: "f35dbf507068b30b29b96feec072943a9448f028"
+    blueprint_url: "https://dylanpoulsen.com/observer-consensus-timescales-lean/blueprint/"
+    docs_url: "https://dylanpoulsen.com/observer-consensus-timescales-lean/docs/"
+    corrected_pdf_path: "notes/20_ifac_observer_consensus_corrected.pdf"
+    zenodo_opt_in: false
+    ai_disclosure: >
+      Google Gemini (Antigravity) assisted with Lean 4 proof engineering, blueprint authoring,
+      and drafting the minimally corrected blue-text companion under the direction and review
+      of human author Dylan Poulsen. All formalized mathematical statements and proofs were
+      machine-checked in Lean 4 with zero sorrys and standard axioms only.
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.5.0"
+    summary: >
+      Complete Lean 4 formalization of the observer-based output feedback consensus protocol for
+      double-integrator multi-agent systems under intermittent sampled position measurements
+      (Poulsen, Defoort & Djemai, IFAC 2020), reusing TimeScales v0.5.0,
+      drspoulsen/stochastic-timescales-lean, and drspoulsen/consensus-timescales-lean: Remark 1's
+      nonsingular M-matrix theorem for $P = L + M$ under a directed spanning tree (including
+      $P^{-1} \ge 0$), position-only output $C = [1\; 0]$ and exact zero-order-hold discretization
+      eqs. (5)–(7), decentralized observer protocol and relative error derivations eqs. (8)–(14)
+      with exact identification of $\Lambda(\mu, K, H)$ as StochTimeScale.coupledObserverMatrix
+      (Section 3); Theorem 1's 6-way mean-square exponential stability equivalence (Section 2),
+      Corollary 1 eq. (15) on $\mathcal{H}(4N)$, Remark 4's block upper-triangular mean
+      $\overline{\Lambda}(K, H)$ and controller/observer spectrum decoupling, and lower-triangular
+      cascade lifting from $4 \times 4$ blocks to $\mathcal{H}(4N)$ (Section 4); exact affine
+      recurrence, mean convergence, and persistent nonzero steady-state covariance theorem for
+      individual observer residuals (explaining Figs. 2–3); and complete machine-verified
+      certification of Section 5's 2-follower example ($P = \bigl[\begin{smallmatrix}1 & 0\\ -1 & 1\end{smallmatrix}\bigr]$,
+      $h = 0.1$, $p = 5/6$, $\gamma = \operatorname{Unif}\{0.2, \dots, 1.1\}$, $K = (1.6, 1.6)$,
+      $H = (1.6, 0.6)^T$) together with its exact rational steady-state leader observer covariance
+      $\Sigma_\infty = \bigl[\begin{smallmatrix}3650/44469 & 365/14823\\ 365/14823 & 7519/113643\end{smallmatrix}\bigr]$.
+    notes: >
+      All numbered theorems, Corollary 1, Remarks 1–4, the Section 5 2-follower example, and the
+      persistent steady-state observer variance phenomenon are verified cleanly with 0 sorrys and
+      standard axioms only (2,801 lines across 3 modules plus root file under
+      ObserverConsensusTimeScale/, built on TimeScales v0.5.0, stochastic-timescales-lean, and
+      consensus-timescales-lean; 37 main declarations audited via scripts/audit_axioms.lean and
+      70 blueprint declarations checked). Every substantive theorem and Section 5 stability claim is
+      verified true; minor printed typos, implicit hypotheses, and one exact variance clarification
+      are documented in notes/corrections.md and shown in blue in the unformatted companion
+      notes/20_ifac_observer_consensus_corrected.pdf: (1) Corollary 1 (p. 4) prints operator space
+      $\mathcal{H}(2N) \to \mathcal{H}(2N)$ where $\mathcal{H}(4N) \to \mathcal{H}(4N)$ is required
+      since $(e^T, \epsilon^T)^T \in \mathbb{R}^{4N}$; (2) Theorem 1 and Corollary 1 record
+      explicit moment and non-degeneracy hypotheses ($\mathbb{E}[\|\mu g(\mu)\|^2] < \infty$, and
+      $\mathbb{E}[\mu^4] < \infty$ with $\mu \neq 0$ a.s., plus a missing opening parenthesis in
+      Theorem 1's display of $\Pi(X)$); (3) Section 5's third displayed inequality (p. 5) swaps
+      arguments in $\mathcal{L}_{\overline{\Lambda}(H, K)} \to \mathcal{L}_{\overline{\Lambda}(K, H)}$;
+      (4) minor Sections 2–3 typos ($\xi_s \to \xi_{\mu(\tau)}$ in eq. (2), Definition 1's squared
+      $L^2$ norm, looplessness $a_{ii} = 0$, "$g$" for "$\gamma$" in Remark 2, stray comma
+      $x_0(t,)$ in eq. (7)); and (5) exact steady-state covariance
+      $\Sigma_\infty = \bigl[\begin{smallmatrix}3650/44469 & 365/14823\\ 365/14823 & 7519/113643\end{smallmatrix}\bigr]$
+      shows that while Fig. 3(a)'s central peak / IQR for position residuals is narrower than
+      Fig. 3(b)'s velocity residuals, rare large inter-sample gaps create a heavy right tail so
+      the exact steady-state position variance ($\approx 0.0821$) is slightly larger than the
+      velocity variance ($\approx 0.0662$).
+    bibtex: |
+      @inproceedings{poulsen2020observer_consensus,
+        author    = {Poulsen, Dylan and Defoort, Michael and Djemai, Mohamed},
+        title     = {Observer-based output feedback consensus protocol for double-integrator multi-agent systems under intermittent sampled position measurements},
+        booktitle = {IFAC-PapersOnLine (21st IFAC World Congress)},
+        year      = {2020},
+        volume    = {53},
+        number    = {2},
+        pages     = {3025--3030},
+        doi       = {10.1016/j.ifacol.2020.12.993}
+      }
