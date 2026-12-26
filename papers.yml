@@ -687,6 +687,7 @@ papers:
       - "Mohamed Djemai"
     venue: "IFAC-PapersOnLine (21st IFAC World Congress), Vol. 53, No. 2, pp. 3025–3030"
     year: 2020
+    posted: "2026-12-26"
     status: verified
     paper_url: "https://doi.org/10.1016/j.ifacol.2020.12.993"
     repo_url: "https://github.com/drspoulsen/observer-consensus-timescales-lean"
